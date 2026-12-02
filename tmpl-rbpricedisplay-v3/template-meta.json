@@ -1,0 +1,6 @@
+{
+  "plugin_type": "widget",
+  "name": "tmpl-rbpricedisplay-v3",
+  "edit_page_url": "https://riverbendsteaks2-uatus.melaleuca.com/productstore/anytime-bundles",
+  "description": "Riverbend price discount display (v3) — everything in v2 (Base Price + segment Discount above the customer price on category cards, detail pages and the Add to Cart shelf), plus an add-on mode: SKUs in \"Add-on Regular Prices\" show \"Regular Price\" in black and the site price as a red \"Black Friday Sale Price\", the same for every customer."
+}

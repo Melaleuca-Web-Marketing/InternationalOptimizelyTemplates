@@ -1,0 +1,339 @@
+[
+  {
+    "field_type": "text",
+    "name": "pricingJson",
+    "options": null,
+    "label": "Base Price Data (JSON, keyed by item number) — placeholder source",
+    "default_value": "{}"
+  },
+  {
+    "field_type": "text",
+    "name": "pricingUrl",
+    "options": null,
+    "label": "Base Price Data URL (optional, same JSON shape; merged over the JSON above)",
+    "default_value": ""
+  },
+  {
+    "field_type": "text",
+    "name": "addOnJson",
+    "options": null,
+    "label": "Add-on Regular Prices (JSON, keyed by item number) — same for every customer; the site price is shown as the sale price",
+    "default_value": "{}"
+  },
+  {
+    "field_type": "text",
+    "name": "addOnRegularLabel",
+    "options": null,
+    "label": "Add-on: Regular Price label",
+    "default_value": "Regular Price"
+  },
+  {
+    "field_type": "text",
+    "name": "addOnSaleLabel",
+    "options": null,
+    "label": "Add-on: Sale Price label (shown above the sale price; blank = none)",
+    "default_value": "Black Friday Sale Price:"
+  },
+  {
+    "field_type": "text",
+    "name": "addOnSaleColor",
+    "options": null,
+    "label": "Style: Add-on Sale Price Color",
+    "default_value": "#c00000"
+  },
+  {
+    "field_type": "text",
+    "name": "memberKey",
+    "options": null,
+    "label": "Segment: Member dataLayer key",
+    "default_value": "customerPriceType"
+  },
+  {
+    "field_type": "text",
+    "name": "memberValues",
+    "options": null,
+    "label": "Segment: Member values (comma list; anything else = Direct/non-member)",
+    "default_value": "Preferred"
+  },
+  {
+    "field_type": "text",
+    "name": "subscriberKey",
+    "options": null,
+    "label": "Segment: Subscriber dataLayer key",
+    "default_value": "hasRiverbendSubscription"
+  },
+  {
+    "field_type": "text",
+    "name": "subscriberValues",
+    "options": null,
+    "label": "Segment: Subscriber values (comma list; anything else = Non-Subscriber)",
+    "default_value": "true"
+  },
+  {
+    "field_type": "text",
+    "name": "segmentJson",
+    "options": null,
+    "label": "Segment settings (JSON). Keys: member-sub, member-nonsub, direct-sub, direct-nonsub, unknown, default. Props: tag (text for {tag}), hide (true = show nothing). No tag = plain \"Discount\".",
+    "default_value": "{\"member-sub\":{\"tag\":\"Melaleuca Subscriber\"},\"member-nonsub\":{\"tag\":\"Member\"},\"direct-sub\":{\"tag\":\"Subscriber\"},\"direct-nonsub\":{\"tag\":\"Subscriber\"},\"unknown\":{},\"default\":{}}"
+  },
+  {
+    "field_type": "text",
+    "name": "localeJson",
+    "options": null,
+    "label": "Locale text (JSON by language code, e.g. es). Overrides the English labels when uiCulture is that language.",
+    "default_value": "{\"es\":{\"discountLabel\":\"Su descuento de {tag}\",\"discountLabelNoTag\":\"Descuento\",\"cardBaseLabel\":\"Precio regular\",\"cardPriceLabel\":\"Su precio:\",\"detailBaseLabel\":\"Precio regular\",\"detailPriceLabel\":\"Su precio:\",\"tags\":{\"member-sub\":\"suscriptor Melaleuca\",\"member-nonsub\":\"socio\",\"direct-sub\":\"suscriptor\",\"direct-nonsub\":\"\",\"unknown\":\"\"},\"shelfSaveLabel\":\"Ahorre\",\"addOnRegularLabel\":\"Precio regular\",\"addOnSaleLabel\":\"Precio de oferta de Viernes Negro:\"}}"
+  },
+  {
+    "field_type": "dropdown",
+    "name": "layout",
+    "options": {
+      "choices": [
+        {
+          "value": "final",
+          "label": "Final (label first, red discount + trailing tag, green \"Your price:\")"
+        },
+        {
+          "value": "compact",
+          "label": "Compact (value first, small gray labels)"
+        },
+        {
+          "value": "mockup",
+          "label": "Mockup v1 (tag line first, large struck price)"
+        },
+        {
+          "value": "stacked",
+          "label": "Stacked rows (label left, value right)"
+        }
+      ]
+    },
+    "label": "Layout",
+    "default_value": "final"
+  },
+  {
+    "field_type": "dropdown",
+    "name": "rowOrder",
+    "options": {
+      "choices": [
+        {
+          "value": "base-first",
+          "label": "Base Price, then Discount (spec)"
+        },
+        {
+          "value": "discount-first",
+          "label": "Discount, then Base Price (mockup)"
+        }
+      ]
+    },
+    "label": "Row Order",
+    "default_value": "base-first"
+  },
+  {
+    "field_type": "text",
+    "name": "discountLabel",
+    "options": null,
+    "label": "Discount Label (tokens: {tag} segment tag, {percent}, {amount}). A per-SKU \"label\" in the data overrides this.",
+    "default_value": "Your {tag} Discount"
+  },
+  {
+    "field_type": "text",
+    "name": "discountLabelNoTag",
+    "options": null,
+    "label": "Discount Label when there is no segment tag (unknown / neither member nor subscriber)",
+    "default_value": "Discount"
+  },
+  {
+    "field_type": "text",
+    "name": "cardBaseLabel",
+    "options": null,
+    "label": "Card: Base Price Label",
+    "default_value": "Regular Price"
+  },
+  {
+    "field_type": "text",
+    "name": "cardPriceLabel",
+    "options": null,
+    "label": "Card: Price Label (blank = none)",
+    "default_value": "Your price:"
+  },
+  {
+    "field_type": "text",
+    "name": "detailBaseLabel",
+    "options": null,
+    "label": "Detail Page: Base Price Label",
+    "default_value": "Regular Price"
+  },
+  {
+    "field_type": "text",
+    "name": "detailPriceLabel",
+    "options": null,
+    "label": "Detail Page: Price Label (blank = none)",
+    "default_value": "Your price:"
+  },
+  {
+    "field_type": "dropdown",
+    "name": "showIcon",
+    "options": {
+      "choices": [
+        {
+          "value": "yes",
+          "label": "Show tag icon (mockup layout)"
+        },
+        {
+          "value": "no",
+          "label": "No icon"
+        }
+      ]
+    },
+    "label": "Tag Icon",
+    "default_value": "yes"
+  },
+  {
+    "field_type": "dropdown",
+    "name": "iconType",
+    "options": {
+      "choices": [
+        {
+          "value": "tags",
+          "label": "Double tag (final design)"
+        },
+        {
+          "value": "tag",
+          "label": "Single tag"
+        }
+      ]
+    },
+    "label": "Tag Icon Style",
+    "default_value": "tags"
+  },
+  {
+    "field_type": "dropdown",
+    "name": "strikeBase",
+    "options": {
+      "choices": [
+        {
+          "value": "yes",
+          "label": "Strike through base price"
+        },
+        {
+          "value": "no",
+          "label": "No strike-through"
+        }
+      ]
+    },
+    "label": "Strike-through",
+    "default_value": "no"
+  },
+  {
+    "field_type": "text",
+    "name": "baseColor",
+    "options": null,
+    "label": "Style: Base Price Color",
+    "default_value": "#252525"
+  },
+  {
+    "field_type": "text",
+    "name": "discountColor",
+    "options": null,
+    "label": "Style: Discount Color",
+    "default_value": "#c00000"
+  },
+  {
+    "field_type": "text",
+    "name": "iconColor",
+    "options": null,
+    "label": "Style: Tag Icon Color",
+    "default_value": "#E01010"
+  },
+  {
+    "field_type": "text",
+    "name": "priceColor",
+    "options": null,
+    "label": "Style: Price Color (final layout; applied to prices that show a discount)",
+    "default_value": "#30862D"
+  },
+  {
+    "field_type": "text",
+    "name": "labelColor",
+    "options": null,
+    "label": "Style: Small Label Color",
+    "default_value": "#252525"
+  },
+  {
+    "field_type": "text",
+    "name": "fontSize",
+    "options": null,
+    "label": "Style: Font Size",
+    "default_value": "16px"
+  },
+  {
+    "field_type": "dropdown",
+    "name": "shelfEnabled",
+    "options": {
+      "choices": [
+        {
+          "value": "off",
+          "label": "Off"
+        },
+        {
+          "value": "on",
+          "label": "On (compact line on \"You May Also Like\" cards)"
+        }
+      ]
+    },
+    "label": "Show on Add to Cart shelf",
+    "default_value": "off"
+  },
+  {
+    "field_type": "text",
+    "name": "shelfSaveLabel",
+    "options": null,
+    "label": "Shelf: Save label (text before the discount amount, e.g. \"Save $30.00\"; blank = amount only)",
+    "default_value": "Save"
+  },
+  {
+    "field_type": "selector",
+    "name": "shelfCardSelector",
+    "options": null,
+    "label": "Shelf Card Selector",
+    "default_value": ".o-featuredProducts.-shelf article.m-rbProdCard"
+  },
+  {
+    "field_type": "dropdown",
+    "name": "debug",
+    "options": {
+      "choices": [
+        {
+          "value": "off",
+          "label": "Off"
+        },
+        {
+          "value": "on",
+          "label": "On (log decisions to the browser console)"
+        }
+      ]
+    },
+    "label": "Debug logging",
+    "default_value": "off"
+  },
+  {
+    "field_type": "selector",
+    "name": "cardSelector",
+    "options": null,
+    "label": "Product Card Selector",
+    "default_value": "article.m-rbProdCard"
+  },
+  {
+    "field_type": "selector",
+    "name": "cardPriceSelector",
+    "options": null,
+    "label": "Card Price Block (inserted before this)",
+    "default_value": ".m-rbProdCard__priceTwoLines"
+  },
+  {
+    "field_type": "selector",
+    "name": "detailPriceSelector",
+    "options": null,
+    "label": "Detail Page Price Block (inserted before this)",
+    "default_value": ".m-productDetailPrice"
+  }
+]

@@ -1,0 +1,6 @@
+{
+  "_note": "PLACEHOLDER TEST VALUES ONLY - not real Red Label prices. Keys are item numbers (or URL slugs). Value is either a number or { \"base\": number, \"label\": \"optional discount label\" }.",
+  "80125": 189.00,
+  "80124": { "base": 219.00, "label": "Holiday Savings" },
+  "80197": 205.00
+}

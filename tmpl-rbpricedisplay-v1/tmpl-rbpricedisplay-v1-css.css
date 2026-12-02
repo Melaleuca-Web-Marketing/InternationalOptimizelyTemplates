@@ -1,0 +1,6 @@
+.rbpd { margin: 0 0 6px; font-size: 14px; line-height: 1.35; }
+.rbpd__row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.rbpd__base { color: #555; }
+.rbpd__base s { text-decoration: line-through; }
+.rbpd__discount { color: #8b0000; font-weight: 700; }
+.rbpd__price { font-weight: 700; }

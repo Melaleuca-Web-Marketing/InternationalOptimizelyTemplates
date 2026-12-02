@@ -1,0 +1,58 @@
+[
+  {
+    "field_type": "text",
+    "name": "pricingJson",
+    "options": null,
+    "label": "Base Price Data (JSON, keyed by SKU) — placeholder source",
+    "default_value": "{}"
+  },
+  {
+    "field_type": "text",
+    "name": "pricingUrl",
+    "options": null,
+    "label": "Base Price Data URL (optional, same JSON shape; merged over the JSON above)",
+    "default_value": ""
+  },
+  {
+    "field_type": "selector",
+    "name": "cardSelector",
+    "options": null,
+    "label": "Product Card Selector",
+    "default_value": "article.m-rbProdCard"
+  },
+  {
+    "field_type": "selector",
+    "name": "cardPriceSelector",
+    "options": null,
+    "label": "Card Price Block (inserted before this)",
+    "default_value": ".m-rbProdCard__priceTwoLines"
+  },
+  {
+    "field_type": "selector",
+    "name": "detailPriceSelector",
+    "options": null,
+    "label": "Detail Page Price Block (inserted before this)",
+    "default_value": ".m-productDetailPrice"
+  },
+  {
+    "field_type": "text",
+    "name": "baseLabel",
+    "options": null,
+    "label": "Base Price Label",
+    "default_value": "Base Price"
+  },
+  {
+    "field_type": "text",
+    "name": "discountLabel",
+    "options": null,
+    "label": "Discount Label (tokens: {percent}, {amount}; a per-SKU \"label\" in the data overrides this)",
+    "default_value": "Discount"
+  },
+  {
+    "field_type": "text",
+    "name": "priceLabel",
+    "options": null,
+    "label": "Price Label (blank = no label)",
+    "default_value": "Price"
+  }
+]

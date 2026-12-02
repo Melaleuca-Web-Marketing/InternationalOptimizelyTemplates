@@ -1,0 +1,323 @@
+{
+  "plugin_type": "widget",
+  "name": "tmpl-rbpricedisplay-v2",
+  "edit_page_url": "https://riverbendsteaks2-uatus.melaleuca.com/productstore/anytime-bundles",
+  "form_schema": [
+    {
+      "field_type": "text",
+      "name": "pricingJson",
+      "options": null,
+      "label": "Base Price Data (JSON, keyed by item number) — placeholder source",
+      "default_value": "{}"
+    },
+    {
+      "field_type": "text",
+      "name": "pricingUrl",
+      "options": null,
+      "label": "Base Price Data URL (optional, same JSON shape; merged over the JSON above)",
+      "default_value": ""
+    },
+    {
+      "field_type": "text",
+      "name": "memberKey",
+      "options": null,
+      "label": "Segment: Member dataLayer key",
+      "default_value": "customerPriceType"
+    },
+    {
+      "field_type": "text",
+      "name": "memberValues",
+      "options": null,
+      "label": "Segment: Member values (comma list; anything else = Direct/non-member)",
+      "default_value": "Preferred"
+    },
+    {
+      "field_type": "text",
+      "name": "subscriberKey",
+      "options": null,
+      "label": "Segment: Subscriber dataLayer key",
+      "default_value": "hasRiverbendSubscription"
+    },
+    {
+      "field_type": "text",
+      "name": "subscriberValues",
+      "options": null,
+      "label": "Segment: Subscriber values (comma list; anything else = Non-Subscriber)",
+      "default_value": "true"
+    },
+    {
+      "field_type": "text",
+      "name": "segmentJson",
+      "options": null,
+      "label": "Segment settings (JSON). Keys: member-sub, member-nonsub, direct-sub, direct-nonsub, unknown, default. Props: tag (text for {tag}), hide (true = show nothing). No tag = plain \"Discount\".",
+      "default_value": "{\"member-sub\":{\"tag\":\"Melaleuca Subscriber\"},\"member-nonsub\":{\"tag\":\"Member\"},\"direct-sub\":{\"tag\":\"Subscriber\"},\"direct-nonsub\":{\"tag\":\"Subscriber\"},\"unknown\":{},\"default\":{}}"
+    },
+    {
+      "field_type": "text",
+      "name": "localeJson",
+      "options": null,
+      "label": "Locale text (JSON by language code, e.g. es). Overrides the English labels when uiCulture is that language.",
+      "default_value": "{\"es\":{\"discountLabel\":\"Su descuento de {tag}\",\"discountLabelNoTag\":\"Descuento\",\"cardBaseLabel\":\"Precio regular\",\"cardPriceLabel\":\"Su precio:\",\"detailBaseLabel\":\"Precio regular\",\"detailPriceLabel\":\"Su precio:\",\"tags\":{\"member-sub\":\"suscriptor Melaleuca\",\"member-nonsub\":\"socio\",\"direct-sub\":\"suscriptor\",\"direct-nonsub\":\"\",\"unknown\":\"\"},\"shelfSaveLabel\":\"Ahorre\"}}"
+    },
+    {
+      "field_type": "dropdown",
+      "name": "layout",
+      "options": {
+        "choices": [
+          {
+            "value": "final",
+            "label": "Final (label first, red discount + trailing tag, green \"Your price:\")"
+          },
+          {
+            "value": "compact",
+            "label": "Compact (value first, small gray labels)"
+          },
+          {
+            "value": "mockup",
+            "label": "Mockup v1 (tag line first, large struck price)"
+          },
+          {
+            "value": "stacked",
+            "label": "Stacked rows (label left, value right)"
+          }
+        ]
+      },
+      "label": "Layout",
+      "default_value": "final"
+    },
+    {
+      "field_type": "dropdown",
+      "name": "rowOrder",
+      "options": {
+        "choices": [
+          {
+            "value": "base-first",
+            "label": "Base Price, then Discount (spec)"
+          },
+          {
+            "value": "discount-first",
+            "label": "Discount, then Base Price (mockup)"
+          }
+        ]
+      },
+      "label": "Row Order",
+      "default_value": "base-first"
+    },
+    {
+      "field_type": "text",
+      "name": "discountLabel",
+      "options": null,
+      "label": "Discount Label (tokens: {tag} segment tag, {percent}, {amount}). A per-SKU \"label\" in the data overrides this.",
+      "default_value": "Your {tag} Discount"
+    },
+    {
+      "field_type": "text",
+      "name": "discountLabelNoTag",
+      "options": null,
+      "label": "Discount Label when there is no segment tag (unknown / neither member nor subscriber)",
+      "default_value": "Discount"
+    },
+    {
+      "field_type": "text",
+      "name": "cardBaseLabel",
+      "options": null,
+      "label": "Card: Base Price Label",
+      "default_value": "Regular Price"
+    },
+    {
+      "field_type": "text",
+      "name": "cardPriceLabel",
+      "options": null,
+      "label": "Card: Price Label (blank = none)",
+      "default_value": "Your price:"
+    },
+    {
+      "field_type": "text",
+      "name": "detailBaseLabel",
+      "options": null,
+      "label": "Detail Page: Base Price Label",
+      "default_value": "Regular Price"
+    },
+    {
+      "field_type": "text",
+      "name": "detailPriceLabel",
+      "options": null,
+      "label": "Detail Page: Price Label (blank = none)",
+      "default_value": "Your price:"
+    },
+    {
+      "field_type": "dropdown",
+      "name": "showIcon",
+      "options": {
+        "choices": [
+          {
+            "value": "yes",
+            "label": "Show tag icon (mockup layout)"
+          },
+          {
+            "value": "no",
+            "label": "No icon"
+          }
+        ]
+      },
+      "label": "Tag Icon",
+      "default_value": "yes"
+    },
+    {
+      "field_type": "dropdown",
+      "name": "iconType",
+      "options": {
+        "choices": [
+          {
+            "value": "tags",
+            "label": "Double tag (final design)"
+          },
+          {
+            "value": "tag",
+            "label": "Single tag"
+          }
+        ]
+      },
+      "label": "Tag Icon Style",
+      "default_value": "tags"
+    },
+    {
+      "field_type": "dropdown",
+      "name": "strikeBase",
+      "options": {
+        "choices": [
+          {
+            "value": "yes",
+            "label": "Strike through base price"
+          },
+          {
+            "value": "no",
+            "label": "No strike-through"
+          }
+        ]
+      },
+      "label": "Strike-through",
+      "default_value": "no"
+    },
+    {
+      "field_type": "text",
+      "name": "baseColor",
+      "options": null,
+      "label": "Style: Base Price Color",
+      "default_value": "#252525"
+    },
+    {
+      "field_type": "text",
+      "name": "discountColor",
+      "options": null,
+      "label": "Style: Discount Color",
+      "default_value": "#c00000"
+    },
+    {
+      "field_type": "text",
+      "name": "iconColor",
+      "options": null,
+      "label": "Style: Tag Icon Color",
+      "default_value": "#E01010"
+    },
+    {
+      "field_type": "text",
+      "name": "priceColor",
+      "options": null,
+      "label": "Style: Price Color (final layout; applied to prices that show a discount)",
+      "default_value": "#30862D"
+    },
+    {
+      "field_type": "text",
+      "name": "labelColor",
+      "options": null,
+      "label": "Style: Small Label Color",
+      "default_value": "#252525"
+    },
+    {
+      "field_type": "text",
+      "name": "fontSize",
+      "options": null,
+      "label": "Style: Font Size",
+      "default_value": "16px"
+    },
+    {
+      "field_type": "dropdown",
+      "name": "shelfEnabled",
+      "options": {
+        "choices": [
+          {
+            "value": "off",
+            "label": "Off"
+          },
+          {
+            "value": "on",
+            "label": "On (compact line on \"You May Also Like\" cards)"
+          }
+        ]
+      },
+      "label": "Show on Add to Cart shelf",
+      "default_value": "off"
+    },
+    {
+      "field_type": "text",
+      "name": "shelfSaveLabel",
+      "options": null,
+      "label": "Shelf: Save label (text before the discount amount, e.g. \"Save $30.00\"; blank = amount only)",
+      "default_value": "Save"
+    },
+    {
+      "field_type": "selector",
+      "name": "shelfCardSelector",
+      "options": null,
+      "label": "Shelf Card Selector",
+      "default_value": ".o-featuredProducts.-shelf article.m-rbProdCard"
+    },
+    {
+      "field_type": "dropdown",
+      "name": "debug",
+      "options": {
+        "choices": [
+          {
+            "value": "off",
+            "label": "Off"
+          },
+          {
+            "value": "on",
+            "label": "On (log decisions to the browser console)"
+          }
+        ]
+      },
+      "label": "Debug logging",
+      "default_value": "off"
+    },
+    {
+      "field_type": "selector",
+      "name": "cardSelector",
+      "options": null,
+      "label": "Product Card Selector",
+      "default_value": "article.m-rbProdCard"
+    },
+    {
+      "field_type": "selector",
+      "name": "cardPriceSelector",
+      "options": null,
+      "label": "Card Price Block (inserted before this)",
+      "default_value": ".m-rbProdCard__priceTwoLines"
+    },
+    {
+      "field_type": "selector",
+      "name": "detailPriceSelector",
+      "options": null,
+      "label": "Detail Page Price Block (inserted before this)",
+      "default_value": ".m-productDetailPrice"
+    }
+  ],
+  "description": "Riverbend price discount display (v2) — Base Price and Discount above the customer price on category cards and detail pages. Adds customer segment (member/direct x subscriber/non-subscriber) controlling the discount tag and visibility, per-page-type labels, two layouts (stacked / mockup) and style fields. Base prices come from a pluggable JSON/URL source keyed by SKU.",
+  "options": {
+    "html": "",
+    "css": ".rbpd { margin: 0 0 6px; font-size: var(--rbpd-font-size, 14px); line-height: 1.35; }\n.rbpd__row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }\n.rbpd__base { color: var(--rbpd-base-color, #555); }\n.rbpd__base s { text-decoration: line-through; }\n.rbpd--nostrike .rbpd__base s { text-decoration: none; }\n.rbpd__discount { color: var(--rbpd-discount-color, #8b0000); font-weight: 700; }\n.rbpd__price { font-weight: 700; }\n.rbpd__icon { width: 1.1em; height: 1.1em; fill: currentColor; flex: none; align-self: center; }\n\n/* Multi-option cards: tighten the site's 20px gap under \"Shop N Options\", only when a block follows */\n.m-rbProdCard__shop:has(+ .m-rbProdCard__pricing > .rbpd) { margin-bottom: 6px; }\n\n/* Grid cards: keep \"N items\" directly under the title. The site spreads the card's header and body\n   apart (space-between), so cards with shorter pricing pushed \"N items\" down with the prices. Let the\n   body fill the card and put the free space above the prices, which stay aligned across the row.\n   (Site-level layout fix; candidate for the site stylesheet.) */\narticle.m-rbProdCard.-grid .m-rbProdCard__row.-content > .m-rbProdCard__body { flex-grow: 1; }\narticle.m-rbProdCard.-grid .m-rbProdCard__body > .m-rbProdCard__content.-bottom { margin-top: auto; }\n\n/* Mockup layout: tag line, then struck price with a small trailing label */\n.rbpd--mockup .rbpd__row { display: block; }\n.rbpd--mockup .rbpd__discount .rbpd__icon { display: inline-block; vertical-align: -0.15em; margin-right: 6px; }\n.rbpd--mockup .rbpd__discount .rbpd__val { margin-left: 4px; }\n.rbpd--mockup .rbpd__base s { font-size: 1.6em; font-weight: 700; color: var(--rbpd-base-color, #555); }\n.rbpd--mockup .rbpd__lbl { margin-left: 6px; font-size: 1em; font-weight: 400; color: var(--rbpd-label-color, #666); }\n\n/* Final layout (Figma \"Product card base\" / \"riverbend detail\"): label first, amount after, tag icon\n   trailing. With Font Size 16px: Regular Price line 16px (label 500, amount 700, line height 130%);\n   discount line 14px (label 500, amount 800, line height 18px); icon about 14 x 11px. */\n.rbpd--final .rbpd__row { display: block; }\n.rbpd--final .rbpd__base { line-height: 1.3; }\n/* Gap sits after the label, so an amount that wraps to the next line starts flush left */\n.rbpd--final .rbpd__lbl { color: var(--rbpd-label-color, #252525); font-weight: 500; margin-right: 4px; }\n.rbpd--final .rbpd__val { margin-left: 0; }\n/* Amounts (single or range) never split; inline-block lets them move below their label as a unit */\n.rbpd--final .rbpd__base .rbpd__lbl { white-space: nowrap; }\n.rbpd--final .rbpd__base s { color: var(--rbpd-base-color, #252525); font-weight: 700; white-space: nowrap; display: inline-block; }\n.rbpd--final .rbpd__discount { font-weight: 500; font-size: 0.875em; line-height: 1.2857; }\n.rbpd--final .rbpd__discount .rbpd__val { color: var(--rbpd-discount-color, #c00000); font-weight: 800; margin-left: 0; }\n.rbpd--final .rbpd__amt { white-space: nowrap; display: inline-block; }\n.rbpd--final .rbpd__discount .rbpd__icon { display: inline-block; width: 0.98em; height: 0.8em; vertical-align: -0.05em; margin-left: 4px; color: var(--rbpd-icon-color, #E01010); }\n\n/* Add to Cart shelf cards (170px wide, fixed height): one compact line, 12px at Font Size 16px.\n   $258.00 (struck)  Save $30.00 [tag] — \"Save\" amount stays together if the line has to wrap. */\n.rbpd--shelf { margin: 0 0 2px; font-size: calc(var(--rbpd-font-size, 16px) * 0.75); line-height: 1.3; }\n.rbpd--shelf .rbpd__row { display: block; }\n.rbpd--shelf .rbpd__was { color: var(--rbpd-base-color, #252525); font-weight: 500; text-decoration: line-through; margin-right: 4px; white-space: nowrap; }\n.rbpd--shelf .rbpd__save { color: var(--rbpd-discount-color, #c00000); font-weight: 800; white-space: nowrap; display: inline-block; }\n.rbpd--shelf .rbpd__icon { display: inline-block; width: 0.98em; height: 0.8em; vertical-align: -0.05em; margin-left: 4px; color: var(--rbpd-icon-color, #E01010); }\n\n/* Compact layout: value first, small gray trailing labels, red tag icon */\n.rbpd--compact .rbpd__row { display: block; }\n.rbpd--compact .rbpd__discount { font-weight: 400; }\n.rbpd--compact .rbpd__discount .rbpd__icon { display: inline-block; vertical-align: -0.2em; margin-right: 4px; color: var(--rbpd-icon-color, #c00000); }\n.rbpd--compact .rbpd__base s { font-size: 1em; font-weight: 400; }\n.rbpd--compact .rbpd__lbl { margin-left: 6px; color: var(--rbpd-label-color, #666); }\n",
+    "apply_js": "/*\n * Riverbend Price Display v2 — Base Price + Discount above the customer price,\n * controlled by customer segment.\n *\n * Inserts a block ABOVE the existing customer price on category cards and\n * product detail pages. The customer price itself is never changed — it is read\n * from the rendered page, so it always reflects the pricing feature.\n *\n * SEGMENT (customer type x subscription status)\n *   Read from the dataLayer (newest value wins):\n *     Member key      (default customerPriceType)       value in \"Member values\" => member, else direct\n *     Subscriber key  (default hasRiverbendSubscription) value in \"Subscriber values\" => sub, else nonsub\n *   Segment names: member-sub, member-nonsub, direct-sub, direct-nonsub.\n *   If the member key is not in the dataLayer yet, the segment is \"unknown\".\n *   \"Segment settings\" JSON sets, per segment:  tag (text for [{tag}]), hide (true = show nothing).\n *   Lookup falls back to \"default\" when a segment has no entry.\n *   The base price is the same for every segment (Red Label base); only the customer price\n *   varies, and it comes from the page. If a segment's price equals the base price there\n *   is no discount, and nothing is shown.\n *\n * BASE PRICE DATA SOURCE (pluggable, TBD)\n *   1. \"Base Price Data (JSON)\" field  — placeholder source for now\n *   2. \"Base Price Data URL\" field     — optional; fetched JSON is merged over (1)\n *   3. window.rbBasePrices             — optional global, merged over both\n *   Shape (keyed by item number or URL slug):\n *      { \"80125\": 189.00, \"80124\": { \"base\": 219.00, \"label\": \"Holiday Savings {percent}\" } }\n *   A per-SKU \"label\" replaces the whole discount label.\n *\n * LAYOUTS\n *   final (default):    Regular Price $1,000.00\n *                       Your Member Discount $171.00 [tag]     (amount in discount color, icon trailing)\n *                       Your price: $829.00     (label before the existing price + price color, by CSS)\n *   compact:  $1,000.00 Regular Price\n *                       [tag] $171.00 Your Member & Subscriber Discount\n *                       $829.00 Your Price      (label added to the existing price by CSS)\n *   mockup:  [tag icon] [Subscriber] Discount $50.00\n *            $250.00 Regular Price        (struck, small trailing label)\n *            $139.00 Sales Price          (label added to the existing price by CSS)\n *   stacked: label left / value right rows, then a \"Price\" caption above the existing price.\n *\n * LOCALIZATION (enUS / esUS)\n *   Language = dataLayer uiCulture (\"es-US\" -> es), else <html lang>. English uses the normal fields.\n *   \"Locale text\" JSON: { \"es\": { discountLabel, discountLabelNoTag, cardBaseLabel, cardPriceLabel,\n *   detailBaseLabel, detailPriceLabel, tags: { member-sub, member-nonsub, direct-sub, direct-nonsub } } }.\n *   A per-SKU \"label\" in the price data may also be { \"en\": \"...\", \"es\": \"...\" }.\n *   Re-renders when the language changes. Numbers stay en-US ($1,000.00) for both.\n *\n * MULTI-OPTION PRODUCTS (price shown as a range, e.g. \"$228.00 - $291.00\")\n *   The option SKUs come from the category API (cards; fetched once per page, only when a card\n *   shows a range) or the page's embedded product data (detail pages). Every option needs a base\n *   in the price data. Shows \"Regular Price $258.00 - $329.00\" and a discount range pairing lowest\n *   price with lowest base and highest with highest. If the options can't be resolved, the block\n *   is hidden rather than showing one option's base against the whole range.\n *   Once an option is selected on the detail page, its single price and item number are used.\n *\n * SKU RESOLUTION\n *   Card:   item number in the card image URL (/products/80125h-...), else link slug.\n *   Detail: dataLayer detail product id, else \"Item: 80125\" text, else product image URL, else URL slug.\n *\n * ADD TO CART SHELF (\"You May Also Like\", v2.4.0)\n *   Off by default (\"Show on Add to Cart shelf\"). When on, shelf cards (one card per SKU, item\n *   number in data-productid) get one compact line above the price: struck base + \"Save $X\" + tag\n *   icon, and the price turns the price color. Uses the same Base Price Data and segment hide rules.\n *   \"Save\" text: \"Shelf: Save label\" field, or \"shelfSaveLabel\" in Locale text for other languages.\n *\n * SAFETY / QA\n *   Only one copy of the template runs per page; a second active copy logs a warning and exits.\n *   Invalid JSON in any field, or a failed price URL, is reported with console.warn.\n *   \"Debug logging\" = on logs the segment/language and, per price block, why it was shown or skipped.\n *\n * A MutationObserver on the document (elements, text and image src changes) plus a short retry\n * loop re-apply after renders. Reset removes the observer, timers, inserted nodes and injected style.\n */\n(function () {\n  function str(v, d) { return v === undefined || v === null ? d : String(v); }\n  function safeCss(v, d) { return /^[#\\w\\s().,%-]+$/.test(str(v, '')) ? String(v).trim() : d; }\n\n  var cardSel      = str(extension.cardSelector, 'article.m-rbProdCard').trim();\n  var cardPriceSel = str(extension.cardPriceSelector, '.m-rbProdCard__priceTwoLines').trim();\n  var detailSel    = str(extension.detailPriceSelector, '.m-productDetailPrice').trim();\n  // Add to Cart shelf (\"You May Also Like\"): off unless turned on; compact one-line display\n  var shelfOn      = extension.shelfEnabled === 'on';\n  var shelfSel     = str(extension.shelfCardSelector, '.o-featuredProducts.-shelf article.m-rbProdCard').trim();\n  var shelfSave    = str(extension.shelfSaveLabel, 'Save');\n\n  var layout    = ['stacked', 'mockup', 'compact'].indexOf(extension.layout) > -1 ? extension.layout : 'final';\n  var rowOrder  = extension.rowOrder === 'discount-first' ? 'discount-first' : 'base-first';\n  var discLabel = str(extension.discountLabel, 'Your {tag} Discount');\n  var discLabelNoTag = str(extension.discountLabelNoTag, 'Discount');\n  var showIcon  = extension.showIcon !== 'no';\n  var iconType  = extension.iconType === 'tag' ? 'tag' : 'tags';\n  var strike    = extension.strikeBase === 'yes';\n  var LABELS = {\n    card:   { base: str(extension.cardBaseLabel, 'Regular Price'),    price: str(extension.cardPriceLabel, 'Your price:') },\n    detail: { base: str(extension.detailBaseLabel, 'Regular Price'),  price: str(extension.detailPriceLabel, 'Your price:') }\n  };\n  var STYLE = {\n    base:     safeCss(extension.baseColor, '#252525'),\n    discount: safeCss(extension.discountColor, '#c00000'),\n    label:    safeCss(extension.labelColor, '#252525'),\n    icon:     safeCss(extension.iconColor, '#E01010'),\n    price:    safeCss(extension.priceColor, '#30862D'),\n    font:     safeCss(extension.fontSize, '16px')\n  };\n\n  var VERSION = '2.4.0';\n  var debug   = extension.debug === 'on';\n\n  function log() {\n    if (debug && window.console) console.log.apply(console, ['[rbpd]'].concat([].slice.call(arguments)));\n  }\n  function warn(msg) { if (window.console) console.warn('[rbpd] ' + msg); }\n\n  // Parse a JSON template field; a typo is reported instead of silently showing nothing\n  function parseJson(field, d) {\n    var s = str(extension[field], '');\n    if (!s.trim()) return d;\n    try { return JSON.parse(s) || d; } catch (e) {\n      warn('Invalid JSON in template field \"' + field + '\": ' + e.message);\n      return d;\n    }\n  }\n\n  var memberKey  = str(extension.memberKey, 'customerPriceType').trim();\n  var subKey     = str(extension.subscriberKey, 'hasRiverbendSubscription').trim();\n  function norm(v) { return String(v).trim().toLowerCase(); }\n  function list(s) { return str(s, '').split(',').map(norm).filter(Boolean); }\n  var memberVals = list(extension.memberValues === undefined ? 'Preferred' : extension.memberValues);\n  var subVals    = list(extension.subscriberValues === undefined ? 'true' : extension.subscriberValues);\n\n  var segCfg = parseJson('segmentJson', {});\n\n  // Localization: language comes from the dataLayer uiCulture (e.g. \"es-US\"), else <html lang>.\n  // \"Locale text\" JSON overrides the English labels per 2-letter language code.\n  var localeCfg = parseJson('localeJson', {});\n\n  function pick(o, k, d) { return o && o[k] !== undefined && o[k] !== null ? String(o[k]) : d; }\n  function textFor(lang) {\n    var o = lang !== 'en' && localeCfg[lang] && typeof localeCfg[lang] === 'object' ? localeCfg[lang] : null;\n    return {\n      discount: pick(o, 'discountLabel', discLabel),\n      noTag:    pick(o, 'discountLabelNoTag', discLabelNoTag),\n      shelfSave: pick(o, 'shelfSaveLabel', shelfSave),\n      card:   { base: pick(o, 'cardBaseLabel', LABELS.card.base),     price: pick(o, 'cardPriceLabel', LABELS.card.price) },\n      detail: { base: pick(o, 'detailBaseLabel', LABELS.detail.base), price: pick(o, 'detailPriceLabel', LABELS.detail.price) },\n      tags:   o && o.tags && typeof o.tags === 'object' ? o.tags : null\n    };\n  }\n\n  var MARK = 'data-rbpd';\n  var STYLE_MARK = 'data-rbpd-style';\n  var PRICE_ATTR = 'data-rbpd-price';\n\n  // Per-instance store (shared with reset)\n  window.__ovw = window.__ovw || {};\n  var key = String(extension.$instance);\n\n  // One copy per page: two active copies (e.g. two campaigns) would keep replacing each other's block\n  var owner = window.__rbpdOwner;\n  if (owner && owner !== key && window.__ovw[owner]) {\n    warn('Another copy of this template (' + owner + ') is already active on this page; this copy (' + key + ') will not run.');\n    return;\n  }\n  window.__rbpdOwner = key;\n\n  var store = window.__ovw[key] = window.__ovw[key] || {};\n  if (store.observer) store.observer.disconnect();\n  if (store.timer) clearTimeout(store.timer);\n  if (store.poll) clearInterval(store.poll);\n  // A fetch that finishes after this copy was reset or re-applied must not touch the page\n  var token = store.token = {};\n  function alive() { return !!(window.__ovw && window.__ovw[key] === store && store.token === token); }\n  store.styleLang = null; // removeAll() drops the injected style, so the next run must re-inject it\n  store.logged = {};\n  store.ctx = '';\n  removeAll();\n\n  // ---- data source -------------------------------------------------------\n  var data = {};\n  function merge(src) {\n    if (!src || typeof src !== 'object') return;\n    for (var k in src) {\n      if (!Object.prototype.hasOwnProperty.call(src, k)) continue;\n      var v = src[k];\n      var base = typeof v === 'number' ? v : (v && typeof v === 'object' ? Number(v.base) : NaN);\n      if (!(base > 0)) continue; // skips _note and bad entries\n      data[k] = { base: base, label: v && typeof v === 'object' && v.label ? v.label : '' };\n    }\n  }\n  merge(parseJson('pricingJson', {}));\n  merge(window.rbBasePrices);\n\n  var url = str(extension.pricingUrl, '').trim();\n  if (url && window.fetch) {\n    fetch(url).then(function (r) { return r.json(); }).then(function (j) {\n      merge(j);\n      merge(window.rbBasePrices);\n      log('Loaded base prices from URL:', Object.keys(data).length, 'SKUs');\n      if (alive()) run();\n    }).catch(function (e) {\n      warn('Could not load base prices from \"' + url + '\": ' + (e && e.message) + ' (using the JSON field only)');\n    });\n  }\n\n  // ---- helpers -----------------------------------------------------------\n  function text(el) { return el ? (el.textContent || '').replace(/\\s+/g, ' ').trim() : ''; }\n\n  // \"$228.00 to - $291.00\" -> [228, 291]\n  function parsePrices(s) {\n    var m = (s || '').replace(/,/g, '').match(/\\d+(\\.\\d+)?/g) || [];\n    return m.map(parseFloat);\n  }\n\n  function money(n) {\n    return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });\n  }\n\n  function moneyRange(a, b) {\n    return Math.abs(a - b) < 0.005 ? money(a) : money(a) + ' - ' + money(b);\n  }\n\n  function slugOf(href) {\n    var parts = (href || '').split('?')[0].split('#')[0].split('/').filter(Boolean);\n    return parts.length ? parts[parts.length - 1] : '';\n  }\n\n  function lookup(ids) {\n    for (var i = 0; i < ids.length; i++) {\n      if (ids[i] && data[ids[i]]) return data[ids[i]];\n    }\n    return null;\n  }\n\n  function dlValue(k) {\n    var dl = window.dataLayer || [];\n    for (var i = dl.length - 1; i >= 0; i--) {\n      if (dl[i] && typeof dl[i] === 'object' && k in dl[i]) return dl[i][k];\n    }\n    return undefined;\n  }\n\n  function currentLang() {\n    var c = dlValue('uiCulture');\n    var s = c ? String(c) : (document.documentElement.lang || 'en');\n    return s.toLowerCase().slice(0, 2) || 'en';\n  }\n\n  function segment() {\n    var m = dlValue(memberKey);\n    if (m === undefined || m === null || m === '') return 'unknown';\n    var isMember = memberVals.indexOf(norm(m)) > -1;\n    var s = dlValue(subKey);\n    var isSub = s !== undefined && s !== null && subVals.indexOf(norm(s)) > -1;\n    return (isMember ? 'member' : 'direct') + '-' + (isSub ? 'sub' : 'nonsub');\n  }\n\n  function cardIds(card) {\n    var ids = [];\n    var img = card.querySelector('img');\n    var m = img && (img.getAttribute('src') || '').match(/\\/products\\/(\\d+)/);\n    if (m) ids.push(m[1]);\n    var a = card.querySelector('a[href]');\n    if (a) ids.push(slugOf(a.getAttribute('href')));\n    return ids;\n  }\n\n  function detailIds() {\n    var ids = [];\n    var dl = window.dataLayer || [];\n    for (var i = dl.length - 1; i >= 0; i--) {\n      var d = dl[i] && dl[i].ecommerce && dl[i].ecommerce.detail;\n      if (d && d.products && d.products[0] && d.products[0].id) { ids.push(String(d.products[0].id)); break; }\n    }\n    var m = text(document.querySelector('.o-productDetails__details, .o-productDetails')).match(/Item:\\s*(\\d+)/);\n    if (m) ids.push(m[1]);\n    // Sold-out / restricted pages have no dataLayer id or \"Item:\" line; the product images still carry it\n    var imgs = document.querySelectorAll('.o-productDetails img');\n    for (var j = 0; j < imgs.length; j++) {\n      var im = (imgs[j].getAttribute('src') || '').match(/\\/products\\/(\\d+)/);\n      if (im) { ids.push(im[1]); break; }\n    }\n    ids.push(slugOf(location.pathname));\n    return ids;\n  }\n\n  // ---- multi-option products ---------------------------------------------\n  // A card for a multi-option product shows a price range and only one item number. The\n  // category API lists each card's option SKUs (Cards[].InnerData.Data.Products[].Sku); it is\n  // fetched once per page, and only when a card shows a range.\n  function loadGroups() {\n    if (store.groupsState) return;\n    var listing = null;\n    var scripts = document.querySelectorAll('script[type=\"application/json\"]');\n    for (var i = 0; i < scripts.length; i++) {\n      if (/^RiverbendCategory-Listing/.test(scripts[i].id || '')) { listing = scripts[i]; break; }\n    }\n    var gid = '';\n    try { gid = String(JSON.parse(listing.textContent).Data.CategoryPageId).replace(/[{}]/g, ''); } catch (e) { gid = ''; }\n    if (!gid || !window.fetch) {\n      store.groupsState = 'failed';\n      warn('Multi-option cards: category listing data not found, so their option SKUs are unknown; those cards will not show a block.');\n      return;\n    }\n    store.groupsState = 'loading';\n    // Same shape the site sends: path id without dashes, sc_itemid as {XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX}\n    var hex = gid.replace(/-/g, '');\n    var dashed = /^[0-9a-f]{32}$/i.test(hex)\n      ? [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join('-')\n      : gid;\n    var apiUrl = '/api/riverbendcategory/search/' + hex.toLowerCase()\n      + '?isLvipPromotion=false&sc_itemid=' + encodeURIComponent('{' + dashed.toUpperCase() + '}')\n      + '&sc_lang=' + encodeURIComponent(String(dlValue('uiCulture') || 'en-US'))\n      + '&sc_site=riverbendsteaksUs';\n    fetch(apiUrl, { credentials: 'include' }).then(function (r) {\n      if (!r.ok) throw new Error('HTTP ' + r.status);\n      return r.json();\n    }).then(function (j) {\n      var groups = {};\n      var cardsData = (j && j.Cards) || [];\n      for (var c = 0; c < cardsData.length; c++) {\n        var d = cardsData[c] && cardsData[c].InnerData && cardsData[c].InnerData.Data;\n        if (!d || !d.PdpLink || !d.Products || !d.Products.length) continue;\n        groups[slugOf(d.PdpLink)] = d.Products.map(function (p) { return String(p.Sku); });\n      }\n      store.groups = groups;\n      store.groupsState = 'done';\n      log('Loaded option SKUs for', Object.keys(groups).length, 'cards');\n      if (alive()) run();\n    }).catch(function (e) {\n      store.groupsState = 'failed';\n      warn('Multi-option cards: could not load option SKUs (' + (e && e.message) + '); those cards will not show a block.');\n      if (alive()) run();\n    });\n  }\n\n  // Option SKUs for a card: array, 'loading', or null (unknown)\n  function cardOptionSkus(card) {\n    var a = card.querySelector('a[href]');\n    var slug = a ? slugOf(a.getAttribute('href')) : '';\n    if (store.groupsState === 'done') return (store.groups && store.groups[slug]) || null;\n    loadGroups();\n    return store.groupsState === 'loading' ? 'loading' : null;\n  }\n\n  // Option SKUs on a detail page come from its embedded product data\n  function detailOptionSkus() {\n    var src = document.getElementById('data-configurator-pdp');\n    if (!src) return null;\n    try {\n      var prods = JSON.parse(src.textContent).Data.Products || [];\n      var skus = prods.map(function (p) { return String(p.Sku); }).filter(Boolean);\n      return skus.length ? skus : null;\n    } catch (e) { return null; }\n  }\n\n  // Lowest/highest base across a product's options; every option needs a base\n  function rangeBases(skus) {\n    var lo = Infinity, hi = -Infinity, label = '';\n    for (var i = 0; i < skus.length; i++) {\n      var e = data[skus[i]];\n      if (!e) return { missing: skus[i] };\n      if (e.base < lo) lo = e.base;\n      if (e.base > hi) hi = e.base;\n      if (!label && e.label) label = e.label;\n    }\n    return { min: lo, max: hi, label: label };\n  }\n\n  function el(tag, cls, txt) {\n    var e = document.createElement(tag);\n    if (cls) e.className = cls;\n    if (txt !== undefined) e.textContent = txt;\n    return e;\n  }\n\n  function icon() {\n    var NS = 'http://www.w3.org/2000/svg';\n    var svg = document.createElementNS(NS, 'svg');\n    svg.setAttribute('class', 'rbpd__icon');\n    svg.setAttribute('viewBox', '0 0 24 24');\n    svg.setAttribute('aria-hidden', 'true');\n    var p = document.createElementNS(NS, 'path');\n    if (iconType === 'tag') {\n      p.setAttribute('d', 'M21.41 11.58l-9-9C12.05 2.22 11.55 2 11 2H4c-1.1 0-2 .9-2 2v7c0 .55.22 1.05.59 1.42l9 9c.36.36.86.58 1.41.58.55 0 1.05-.22 1.41-.59l7-7c.37-.36.59-.86.59-1.41 0-.55-.23-1.06-.59-1.42zM5.5 7C4.67 7 4 6.33 4 5.5S4.67 4 5.5 4 7 4.67 7 5.5 6.33 7 5.5 7z');\n    } else {\n      // double tag: front tag with a hole, plus the edge of a second tag behind it.\n      // viewBox cropped to the shape so it fills the icon box (Figma icon/alert-tag is 13.68 x 11.27)\n      svg.setAttribute('viewBox', '2 4 19.5 15');\n      p.setAttribute('fill-rule', 'evenodd');\n      p.setAttribute('d', 'M2 4h7.5l8.5 8.5-6.5 6.5L2 9.5z M5.5 6a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3z M11 4h2l8.5 8.5-6.5 6.5-1-1 5.5-5.5z');\n    }\n    svg.appendChild(p);\n    return svg;\n  }\n\n  // v = { base, disc: display text (single amount or range), baseNum, discNum: for {percent}, label, sig }\n  function discountText(v, tag, L, lang) {\n    var pct = Math.round((v.discNum / v.baseNum) * 100) + '%';\n    var skuLabel = v.label && typeof v.label === 'object' ? (v.label[lang] || v.label.en || '') : v.label;\n    var t = skuLabel || ((!tag && L.noTag) ? L.noTag : L.discount);\n    t = tag ? t.replace(/\\{tag\\}/g, tag) : t.replace(/\\[\\{tag\\}\\]\\s*/g, '').replace(/\\{tag\\}\\s*/g, '');\n    return t.replace(/\\{percent\\}/g, pct).replace(/\\{amount\\}/g, v.disc).trim();\n  }\n\n  // Shelf card: one compact line that fits the shelf's fixed card height:  $258.00 (struck)  Save $30.00 [tag]\n  function buildShelf(v, L) {\n    var box = el('div', 'rbpd rbpd--shelf');\n    box.setAttribute(MARK, '');\n    box.setAttribute(PRICE_ATTR, v.sig);\n    box.style.setProperty('--rbpd-base-color', STYLE.base);\n    box.style.setProperty('--rbpd-discount-color', STYLE.discount);\n    box.style.setProperty('--rbpd-icon-color', STYLE.icon);\n    box.style.setProperty('--rbpd-font-size', STYLE.font);\n    var row = el('div', 'rbpd__row rbpd__shelfline');\n    row.appendChild(el('s', 'rbpd__was', v.base));\n    var save = el('span', 'rbpd__save', (L.shelfSave ? L.shelfSave + ' ' : '') + v.disc);\n    if (showIcon) save.appendChild(icon());\n    row.appendChild(save);\n    box.appendChild(row);\n    return box;\n  }\n\n  function build(v, kind, tag, L, lang) {\n    if (kind === 'shelf') return buildShelf(v, L);\n    var labels = L[kind];\n\n    var box = el('div', 'rbpd rbpd--' + layout + (strike ? '' : ' rbpd--nostrike') + (v.isRange ? ' rbpd--range' : ''));\n    box.setAttribute(MARK, '');\n    box.setAttribute(PRICE_ATTR, v.sig);\n    box.style.setProperty('--rbpd-base-color', STYLE.base);\n    box.style.setProperty('--rbpd-discount-color', STYLE.discount);\n    box.style.setProperty('--rbpd-label-color', STYLE.label);\n    box.style.setProperty('--rbpd-icon-color', STYLE.icon);\n    box.style.setProperty('--rbpd-font-size', STYLE.font);\n\n    var dRow = el('div', 'rbpd__row rbpd__discount');\n    var bRow = el('div', 'rbpd__row rbpd__base');\n\n    if (layout === 'final') {\n      // label first, amount after, tag icon trailing:  Regular Price $1,000.00 / Your Member Discount $171.00 [tag]\n      if (labels.base) bRow.appendChild(el('span', 'rbpd__lbl', labels.base));\n      bRow.appendChild(el('s', 'rbpd__val', v.base));\n      dRow.appendChild(el('span', 'rbpd__lbl', discountText(v, tag, L, lang)));\n      // amount + icon stay together on narrow cards; only the label text wraps\n      var amt = el('span', 'rbpd__amt');\n      amt.appendChild(el('span', 'rbpd__val', v.disc));\n      if (showIcon) amt.appendChild(icon());\n      dRow.appendChild(amt);\n    } else if (layout === 'compact') {\n      // value first, small trailing label:  $1000.00 Regular Price / [icon] $171.00 Your ... Discount\n      if (showIcon) dRow.appendChild(icon());\n      dRow.appendChild(el('span', 'rbpd__val', v.disc));\n      dRow.appendChild(el('span', 'rbpd__lbl', discountText(v, tag, L, lang)));\n      bRow.appendChild(el('s', 'rbpd__val', v.base));\n      if (labels.base) bRow.appendChild(el('span', 'rbpd__lbl', labels.base));\n    } else if (layout === 'mockup') {\n      if (showIcon) dRow.appendChild(icon());\n      dRow.appendChild(el('span', 'rbpd__lbl-d', discountText(v, tag, L, lang)));\n      dRow.appendChild(el('span', 'rbpd__val', v.disc));\n      bRow.appendChild(el('s', 'rbpd__val', v.base));\n      if (labels.base) bRow.appendChild(el('span', 'rbpd__lbl', labels.base));\n    } else {\n      dRow.appendChild(el('span', '', discountText(v, tag, L, lang)));\n      dRow.appendChild(el('span', 'rbpd__val', v.disc));\n      bRow.appendChild(el('span', '', labels.base));\n      bRow.appendChild(el('s', 'rbpd__val', v.base));\n    }\n\n    if (rowOrder === 'discount-first') { box.appendChild(dRow); box.appendChild(bRow); }\n    else { box.appendChild(bRow); box.appendChild(dRow); }\n\n    // Stacked layout carries its own \"Price\" caption row; mockup labels the real price via CSS\n    if (layout === 'stacked' && labels.price) box.appendChild(el('div', 'rbpd__row rbpd__price', labels.price));\n    return box;\n  }\n\n  // Log a price block's outcome only when it changes (the observer re-runs often)\n  function report(kind, ids, msg) {\n    var k = kind + ':' + ids.join('/');\n    if (store.logged[k] === msg) return;\n    store.logged[k] = msg;\n    log(kind, ids.join('/'), '—', msg);\n  }\n\n  // Insert, refresh, or remove the block in front of one price element\n  // Work out what to show for one price element: { v } to show, or { reason } to skip.\n  // getOptions() is only called when the page shows a price range (multi-option product).\n  function decide(ids, priceText, getOptions) {\n    var prices = parsePrices(priceText);\n    var pMin = prices[0], pMax = prices[prices.length - 1];\n\n    // Single price: one base for the product\n    if (!(prices.length > 1 && pMax > pMin)) {\n      var entry = lookup(ids);\n      if (!entry) return { reason: 'skipped: no base price in data' };\n      if (!(pMin > 0)) return { reason: 'skipped: price not found on page' };\n      if (entry.base <= pMin) return { reason: 'skipped: base ' + money(entry.base) + ' is not above price ' + money(pMin) };\n      return { v: {\n        base: money(entry.base), disc: money(entry.base - pMin),\n        baseNum: entry.base, discNum: entry.base - pMin, label: entry.label,\n        log: 'base ' + money(entry.base) + ', price ' + money(pMin)\n      } };\n    }\n\n    // Price range: base range across the product's options. Discounts pair lowest price with\n    // lowest base and highest with highest (holds when the pricier option also has the higher base).\n    var skus = getOptions();\n    if (skus === 'loading') return { reason: 'waiting: loading option SKUs for price range' };\n    if (!skus) return { reason: 'skipped: price range ' + moneyRange(pMin, pMax) + ' but option SKUs are unknown' };\n    var r = rangeBases(skus);\n    if (r.missing) return { reason: 'skipped: price range, and option ' + r.missing + ' has no base price in data' };\n    if (!(r.min > pMin) || !(r.max > pMax)) {\n      return { reason: 'skipped: base range ' + moneyRange(r.min, r.max) + ' is not above price range ' + moneyRange(pMin, pMax) };\n    }\n    var d1 = r.min - pMin, d2 = r.max - pMax;\n    var dLo = Math.min(d1, d2), dHi = Math.max(d1, d2);\n    return { v: {\n      base: moneyRange(r.min, r.max), disc: moneyRange(dLo, dHi), isRange: true,\n      baseNum: r.max, discNum: dHi, label: r.label,\n      log: 'options ' + skus.join('/') + ', base ' + moneyRange(r.min, r.max) + ', price ' + moneyRange(pMin, pMax)\n    } };\n  }\n\n  // Insert, refresh, or remove the block in front of one price element\n  function apply(priceBlock, ids, priceText, getOptions, kind, seg, segSettings, tag, L, lang) {\n    if (!priceBlock || !priceBlock.parentNode) return;\n    var existing = priceBlock.previousElementSibling;\n    if (existing && !existing.hasAttribute(MARK)) existing = null;\n\n    var res = segSettings.hide === true ? { reason: 'skipped: segment ' + seg + ' is set to hide' }\n      : decide(ids, priceText, getOptions);\n\n    if (res.reason) {\n      report(kind, ids, res.reason);\n      if (existing) existing.parentNode.removeChild(existing);\n      return;\n    }\n    var v = res.v;\n    report(kind, ids, 'shown: ' + v.log + ', discount ' + v.disc);\n    v.sig = [v.base, v.disc, seg, kind, lang].join('|');\n    if (existing && existing.getAttribute(PRICE_ATTR) === v.sig) return;\n    if (existing) existing.parentNode.removeChild(existing);\n    priceBlock.parentNode.insertBefore(build(v, kind, tag, L, lang), priceBlock);\n  }\n\n  function run() {\n    var seg = segment();\n    var segSettings = segCfg[seg] || segCfg['default'] || {};\n    var lang = currentLang();\n    var L = textFor(lang);\n    // Segment tag: English tag from Segment settings; other languages use that language's \"tags\"\n    var tag = L.tags ? (L.tags[seg] !== undefined ? String(L.tags[seg]) : '')\n                     : (lang !== 'en' && localeCfg[lang] ? '' : (segSettings.tag ? String(segSettings.tag) : ''));\n    if (store.styleLang !== lang) { store.styleLang = lang; injectStyle(L); }\n    var ctx = seg + '|' + lang;\n    if (store.ctx !== ctx) {\n      store.ctx = ctx;\n      log('v' + VERSION + ' segment=' + seg + ' lang=' + lang + ' tag=\"' + tag + '\" basePrices=' + Object.keys(data).length);\n    }\n\n    // Category cards (shelf cards share the card markup but are handled separately below)\n    var cards = document.querySelectorAll(cardSel);\n    for (var i = 0; i < cards.length; i++) {\n      if (cards[i].matches(shelfSel)) continue;\n      var block = cards[i].querySelector(cardPriceSel);\n      var priceEl = cards[i].querySelector('.m-rbProdCard__price.-primary') || block;\n      apply(block, cardIds(cards[i]), text(priceEl), cardOptionSkus.bind(null, cards[i]), 'card', seg, segSettings, tag, L, lang);\n    }\n    // Detail page\n    var detail = document.querySelector(detailSel);\n    if (detail) {\n      var dPrice = detail.querySelector('.m-productDetailPrice__primaryPrice') || detail;\n      apply(detail, detailIds(), text(dPrice), detailOptionSkus, 'detail', seg, segSettings, tag, L, lang);\n    }\n    // Add to Cart shelf: one card per SKU (data-productid), single prices\n    if (shelfOn) {\n      var shelf = document.querySelectorAll(shelfSel);\n      for (var s = 0; s < shelf.length; s++) {\n        var sBlock = shelf[s].querySelector('.m-rbProdCard__pricing');\n        var sPrice = shelf[s].querySelector('.m-rbProdCard__text.-price') || sBlock;\n        var sIds = [shelf[s].getAttribute('data-productid') || ''].concat(cardIds(shelf[s])).filter(Boolean);\n        apply(sBlock, sIds, text(sPrice), function () { return null; }, 'shelf', seg, segSettings, tag, L, lang);\n      }\n    }\n  }\n\n  // Mockup layout: label the existing price with a CSS ::after (no edits to the app's own nodes)\n  function cssStr(s) { return '\"' + String(s).replace(/\\\\/g, '\\\\\\\\').replace(/\"/g, '\\\\\"').replace(/[\\r\\n]+/g, ' ') + '\"'; }\n  function injectStyle(L) {\n    var old = document.querySelectorAll('[' + STYLE_MARK + ']');\n    for (var i = 0; i < old.length; i++) old[i].parentNode.removeChild(old[i]);\n    var css = '';\n    // Shelf cards: price in the price color where a block is shown (the price sits in nested spans)\n    if (shelfOn) css += '.rbpd--shelf + .m-rbProdCard__pricing .-price,.rbpd--shelf + .m-rbProdCard__pricing .-price span{color:' + STYLE.price + ';}\\n';\n    var cardPrice   = '.rbpd--' + layout + ' + ' + cardPriceSel + ' .m-rbProdCard__price';\n    var detailPrice = '.rbpd--' + layout + ' + ' + detailSel + ' .m-productDetailPrice__primaryPrice';\n    if (layout === 'stacked') { /* stacked layout labels the price in its own block */ }\n    else if (layout === 'final') {\n      // \"Your price:\" before the price, price in the price color (only where a block is shown)\n      // inline-block keeps \"Your price:\" on one line; on narrow cards the price wraps below it instead\n      var before = 'display:inline-block;white-space:nowrap;margin-right:0.3em;font-weight:700;color:' + STYLE.label + ';';\n      css += cardPrice + ',' + detailPrice + '{color:' + STYLE.price + ';}\\n';\n      if (L.card.price) css += cardPrice + '::before{content:' + cssStr(L.card.price) + ';' + before + '}\\n';\n      if (L.detail.price) css += detailPrice + '::before{content:' + cssStr(L.detail.price) + ';' + before + '}\\n';\n      // Cards with a price range: \"Your price:\" on its own line so the range isn't split mid-way\n      if (L.card.price) css += '.rbpd--' + layout + '.rbpd--range + ' + cardPriceSel + ' .m-rbProdCard__price::before{display:block;margin-right:0;}\\n';\n    } else {\n      var after = 'margin-left:6px;font-size:' + STYLE.font + ';font-weight:' + (layout === 'compact' ? '600' : '400') + ';color:' + STYLE.label + ';';\n      if (L.card.price) css += cardPrice + '::after{content:' + cssStr(L.card.price) + ';' + after + '}\\n';\n      if (L.detail.price) css += detailPrice + '::after{content:' + cssStr(L.detail.price) + ';' + after + '}\\n';\n    }\n    if (!css) return;\n    var s = document.createElement('style');\n    s.setAttribute(STYLE_MARK, '');\n    s.textContent = css;\n    document.head.appendChild(s);\n  }\n\n  function removeAll() {\n    var nodes = document.querySelectorAll('[' + MARK + '],[' + STYLE_MARK + ']');\n    for (var i = 0; i < nodes.length; i++) nodes[i].parentNode.removeChild(nodes[i]);\n  }\n\n  // ---- go ----------------------------------------------------------------\n  run();\n\n  // Watch the whole document (Optimizely runs before the page finishes rendering, and the app\n  // may replace #mainContent). Debounced so our own insertions settle in one extra no-op pass.\n  store.observer = new MutationObserver(function () {\n    if (store.timer) clearTimeout(store.timer);\n    store.timer = setTimeout(run, 50);\n  });\n  // characterData: the app updates price text in place (e.g. the detail page option picker);\n  // src: lazy-loaded card images carry the item number.\n  store.observer.observe(document.documentElement, {\n    childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['src']\n  });\n\n  // Safety net during initial load (dataLayer values can arrive late): retry for up to 20s\n  var tries = 0;\n  store.poll = setInterval(function () {\n    run();\n    if (++tries >= 40) { clearInterval(store.poll); store.poll = null; }\n  }, 500);\n})();\n",
+    "undo_js": "/*\n * Reset behavior:\n * - Stop the MutationObserver, pending re-apply and retry loop.\n * - Remove every price block and the injected style this template added.\n */\n(function () {\n  var key = String(extension.$instance);\n  var store = window.__ovw && window.__ovw[key];\n\n  if (store) {\n    if (store.observer) store.observer.disconnect();\n    if (store.timer) clearTimeout(store.timer);\n    if (store.poll) clearInterval(store.poll);\n  }\n\n  var nodes = document.querySelectorAll('[data-rbpd],[data-rbpd-style]');\n  for (var i = 0; i < nodes.length; i++) nodes[i].parentNode.removeChild(nodes[i]);\n\n  if (store) delete window.__ovw[key];\n  if (window.__rbpdOwner === key) delete window.__rbpdOwner;\n})();\n"
+  }
+}

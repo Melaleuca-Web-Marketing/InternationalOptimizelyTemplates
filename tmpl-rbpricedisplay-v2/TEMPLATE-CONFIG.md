@@ -1,0 +1,181 @@
+# tmpl-rbpricedisplay-v2 — template field values
+
+Paste these into the template fields in Optimizely. Values match the defaults in form-schema.json.
+
+### pricingJson  
+Base Price Data (JSON, keyed by item number) — placeholder source Red Label base prices from the Holiday Bundles pricing sheet ("RL Non-Subscriber Price", received 2026-10-29). SKUs not yet on the site are ignored until they are imported.
+
+```json
+{"80066":215,"80068":210,"80124":169,"80160":258,"80196":135,"80197":160,"80226":268,"80227":329,"80231":198,"80242":167}
+```
+
+### pricingUrl  
+Base Price Data URL (optional, same JSON shape; merged over the JSON above)
+
+(leave blank)
+
+### memberKey  
+Segment: Member dataLayer key
+
+`customerPriceType`
+
+### memberValues  
+Segment: Member values (comma list; anything else = Direct/non-member)
+
+`Preferred`
+
+### subscriberKey  
+Segment: Subscriber dataLayer key
+
+`hasRiverbendSubscription`
+
+### subscriberValues  
+Segment: Subscriber values (comma list; anything else = Non-Subscriber)
+
+`true`
+
+### segmentJson  
+Segment settings (JSON). Keys: member-sub, member-nonsub, direct-sub, direct-nonsub, unknown, default. Props: tag (text for {tag}), hide (true = show nothing). No tag = plain "Discount".
+
+```json
+{"member-sub":{"tag":"Melaleuca Subscriber"},"member-nonsub":{"tag":"Member"},"direct-sub":{"tag":"Subscriber"},"direct-nonsub":{"tag":"Subscriber"},"unknown":{},"default":{}}
+```
+
+### localeJson  
+Locale text (JSON by language code, e.g. es). Overrides the English labels when uiCulture is that language.
+
+```json
+{"es":{"discountLabel":"Su descuento de {tag}","discountLabelNoTag":"Descuento","cardBaseLabel":"Precio regular","cardPriceLabel":"Su precio:","detailBaseLabel":"Precio regular","detailPriceLabel":"Su precio:","tags":{"member-sub":"suscriptor Melaleuca","member-nonsub":"socio","direct-sub":"suscriptor","direct-nonsub":"","unknown":""},"shelfSaveLabel":"Ahorre"}}
+```
+
+### layout  
+Layout
+
+`final`
+
+### rowOrder  
+Row Order
+
+`base-first`
+
+### discountLabel  
+Discount Label (tokens: {tag} segment tag, {percent}, {amount}). A per-SKU "label" in the data overrides this.
+
+`Your {tag} Discount`
+
+### discountLabelNoTag  
+Discount Label when there is no segment tag (unknown / neither member nor subscriber)
+
+`Discount`
+
+### cardBaseLabel  
+Card: Base Price Label
+
+`Regular Price`
+
+### cardPriceLabel  
+Card: Price Label (blank = none)
+
+`Your price:`
+
+### detailBaseLabel  
+Detail Page: Base Price Label
+
+`Regular Price`
+
+### detailPriceLabel  
+Detail Page: Price Label (blank = none)
+
+`Your price:`
+
+### showIcon  
+Tag Icon
+
+`yes`
+
+### iconType  
+Tag Icon Style
+
+`tags`
+
+### strikeBase  
+Strike-through
+
+`no`
+
+### baseColor  
+Style: Base Price Color
+
+`#252525`
+
+### discountColor  
+Style: Discount Color
+
+`#c00000`
+
+### iconColor  
+Style: Tag Icon Color
+
+`#E01010`
+
+### priceColor  
+Style: Price Color (final layout; applied to prices that show a discount)
+
+`#30862D`
+
+### labelColor  
+Style: Small Label Color
+
+`#252525`
+
+### fontSize  
+Style: Font Size
+
+`16px`
+
+### shelfEnabled  
+Show on Add to Cart shelf — `on` adds a compact line to the "You May Also Like" cards in the cart shelf: struck base price, "Save $X", tag icon; the price turns green. Uses the same Base Price Data and segment settings.
+
+`off`
+
+### shelfSaveLabel  
+Shelf: Save label — text before the discount amount ("Save $30.00"); blank = amount only. Spanish comes from `shelfSaveLabel` in Locale text (placeholder "Ahorre", not yet approved).
+
+`Save`
+
+### shelfCardSelector  
+Shelf Card Selector (leave as is)
+
+`.o-featuredProducts.-shelf article.m-rbProdCard`
+
+### debug  
+Debug logging Use `on` in preview/QA; keep `off` for launch.
+
+`off`
+
+### cardSelector  
+Product Card Selector
+
+`article.m-rbProdCard`
+
+### cardPriceSelector  
+Card Price Block (inserted before this)
+
+`.m-rbProdCard__priceTwoLines`
+
+### detailPriceSelector  
+Detail Page Price Block (inserted before this)
+
+`.m-productDetailPrice`
+
+## Decisions (as of 2026-10-28)
+
+- **Approved discount labels (2026-10-29):** Member + subscriber → "Your Melaleuca Subscriber Discount"; Member only → "Your Member Discount"; Subscriber only (Riverbend-only) → "Your Subscriber Discount". Neither/unknown ("Discount") was not part of the approval.
+- **Approved es-US discount labels (2026-10-29):** "Su descuento de suscriptor Melaleuca", "Su descuento de socio", "Su descuento de suscriptor". Still placeholder (not yet translated/approved): "Precio regular", "Su precio:", "Descuento".
+- **Finalized card design (2026-10-29):** `final` layout — "Regular Price $X", "Your … Discount $X [tag icon]" in red, "Your price:" + green price; same labels on detail pages.
+
+- **Unknown customers** (no price type signal) see a plain "Discount" — `"unknown":{}` in Segment settings.
+- **No max-discount cap.** Placeholder or wrong base prices are not blocked automatically; review the pricing JSON before publishing.
+- **Multi-option products (v2.2.0, 2026-10-30):** base prices are per option SKU (e.g. Prime Rib 80160/80226/80227). When the page shows a price range, the block shows a Regular Price range and a discount range (lowest price paired with lowest base, highest with highest), e.g. "Regular Price $258.00 - $329.00 / Discount $30.00 - $38.00". Option SKUs come from the category API on cards and the embedded product data on detail pages. Every option needs a base in Base Price Data, otherwise the block is hidden on that product. After an option is selected on the detail page, that option's single base and discount show.
+- **API Regular price** is not used as the base price for now; possible future feature.
+

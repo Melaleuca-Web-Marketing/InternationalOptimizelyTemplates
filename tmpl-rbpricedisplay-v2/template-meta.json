@@ -1,0 +1,6 @@
+{
+  "plugin_type": "widget",
+  "name": "tmpl-rbpricedisplay-v2",
+  "edit_page_url": "https://riverbendsteaks2-uatus.melaleuca.com/productstore/anytime-bundles",
+  "description": "Riverbend price discount display (v2) — Base Price and Discount above the customer price on category cards and detail pages. Adds customer segment (member/direct x subscriber/non-subscriber) controlling the discount tag and visibility, per-page-type labels, two layouts (stacked / mockup) and style fields. Base prices come from a pluggable JSON/URL source keyed by SKU."
+}

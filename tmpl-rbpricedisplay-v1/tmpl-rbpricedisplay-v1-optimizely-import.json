@@ -1,0 +1,70 @@
+{
+  "plugin_type": "widget",
+  "name": "tmpl-rbpricedisplay-v1",
+  "edit_page_url": "https://riverbendsteaks2-uatus.melaleuca.com/productstore/anytime-bundles",
+  "form_schema": [
+    {
+      "field_type": "text",
+      "name": "pricingJson",
+      "options": null,
+      "label": "Base Price Data (JSON, keyed by SKU) — placeholder source",
+      "default_value": "{}"
+    },
+    {
+      "field_type": "text",
+      "name": "pricingUrl",
+      "options": null,
+      "label": "Base Price Data URL (optional, same JSON shape; merged over the JSON above)",
+      "default_value": ""
+    },
+    {
+      "field_type": "selector",
+      "name": "cardSelector",
+      "options": null,
+      "label": "Product Card Selector",
+      "default_value": "article.m-rbProdCard"
+    },
+    {
+      "field_type": "selector",
+      "name": "cardPriceSelector",
+      "options": null,
+      "label": "Card Price Block (inserted before this)",
+      "default_value": ".m-rbProdCard__priceTwoLines"
+    },
+    {
+      "field_type": "selector",
+      "name": "detailPriceSelector",
+      "options": null,
+      "label": "Detail Page Price Block (inserted before this)",
+      "default_value": ".m-productDetailPrice"
+    },
+    {
+      "field_type": "text",
+      "name": "baseLabel",
+      "options": null,
+      "label": "Base Price Label",
+      "default_value": "Base Price"
+    },
+    {
+      "field_type": "text",
+      "name": "discountLabel",
+      "options": null,
+      "label": "Discount Label (tokens: {percent}, {amount}; a per-SKU \"label\" in the data overrides this)",
+      "default_value": "Discount"
+    },
+    {
+      "field_type": "text",
+      "name": "priceLabel",
+      "options": null,
+      "label": "Price Label (blank = no label)",
+      "default_value": "Price"
+    }
+  ],
+  "description": "Riverbend price discount display (v1) — on category product cards and detail pages, inserts Base Price and Discount lines (plus a Price label) above the existing customer price. Base prices come from a pluggable data source (JSON field and/or URL), keyed by SKU.",
+  "options": {
+    "html": "",
+    "css": ".rbpd { margin: 0 0 6px; font-size: 14px; line-height: 1.35; }\n.rbpd__row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }\n.rbpd__base { color: #555; }\n.rbpd__base s { text-decoration: line-through; }\n.rbpd__discount { color: #8b0000; font-weight: 700; }\n.rbpd__price { font-weight: 700; }\n",
+    "apply_js": "/*\n * Riverbend Price Display v1 — Base Price + Discount lines above the customer price.\n *\n * On category product cards and product detail pages, inserts a block ABOVE the\n * existing customer price:\n *\n *   Base Price      $189.00     (Red Label base price, struck through)\n *   Discount         $50.00     (base - customer price)\n *   Price                       (label for the existing customer price below it)\n *\n * The customer price itself is never changed — it is read from the rendered page,\n * so it always reflects whatever the pricing feature shows for that customer type.\n *\n * BASE PRICE DATA SOURCE (pluggable, TBD)\n *   1. \"Base Price Data (JSON)\" field  — placeholder source for now\n *   2. \"Base Price Data URL\" field     — optional; fetched JSON is merged over (1)\n *   3. window.rbBasePrices             — optional global, merged over both\n *      (lets another script/tag supply data later without editing the template)\n *   Shape (keyed by item number or URL slug):\n *      { \"80125\": 189.00, \"80124\": { \"base\": 219.00, \"label\": \"Holiday Savings\" } }\n *   A per-SKU \"label\" overrides the Discount Label (this is the \"dynamic label\" hook).\n *   Discount Label tokens: {percent} (e.g. \"26%\") and {amount} (e.g. \"$50.00\").\n *\n * SKU RESOLUTION\n *   Card:   item number in the card image URL (/products/80125h-...), else link slug.\n *   Detail: dataLayer detail product id, else \"Item: 80125\" text, else URL slug.\n *\n * ELIGIBILITY\n *   Only SKUs present in the data AND with base > customer price get the block.\n *   Anything else is left untouched (spec: only sale SKUs show base price/discount).\n *\n * A MutationObserver re-applies after re-renders (filter, sort, Load More, SPA nav).\n * Reset removes the observer and every node/attribute this script added.\n */\n(function () {\n  var cardSel   = (extension.cardSelector || 'article.m-rbProdCard').trim();\n  var cardPriceSel = (extension.cardPriceSelector || '.m-rbProdCard__priceTwoLines').trim();\n  var detailSel = (extension.detailPriceSelector || '.m-productDetailPrice').trim();\n  var baseLabel = extension.baseLabel !== undefined ? String(extension.baseLabel) : 'Base Price';\n  var discLabel = extension.discountLabel !== undefined ? String(extension.discountLabel) : 'Discount';\n  var priceLabel = extension.priceLabel !== undefined ? String(extension.priceLabel) : 'Price';\n\n  var MARK = 'data-rbpd';\n  var PRICE_ATTR = 'data-rbpd-price';\n\n  // Per-instance store (shared with reset)\n  window.__ovw = window.__ovw || {};\n  var key = String(extension.$instance);\n  var store = window.__ovw[key] = window.__ovw[key] || {};\n  if (store.observer) store.observer.disconnect();\n  if (store.timer) clearTimeout(store.timer);\n  if (store.poll) clearInterval(store.poll);\n  removeAll();\n\n  // ---- data source -------------------------------------------------------\n  var data = {};\n  function merge(src) {\n    if (!src || typeof src !== 'object') return;\n    for (var k in src) {\n      if (!Object.prototype.hasOwnProperty.call(src, k)) continue;\n      var v = src[k];\n      var base = typeof v === 'number' ? v : (v && typeof v === 'object' ? Number(v.base) : NaN);\n      if (!(base > 0)) continue; // skips _note and bad entries\n      data[k] = { base: base, label: v && typeof v === 'object' && v.label ? String(v.label) : '' };\n    }\n  }\n  function loadJson(s) {\n    try { merge(JSON.parse(s)); } catch (e) { /* ignore malformed JSON */ }\n  }\n  loadJson(extension.pricingJson || '{}');\n  merge(window.rbBasePrices);\n\n  var url = (extension.pricingUrl || '').trim();\n  if (url && window.fetch) {\n    fetch(url).then(function (r) { return r.json(); }).then(function (j) {\n      merge(j);\n      merge(window.rbBasePrices);\n      run();\n    }).catch(function () { /* leave placeholder data in place */ });\n  }\n\n  // ---- helpers -----------------------------------------------------------\n  function text(el) { return el ? (el.textContent || '').replace(/\\s+/g, ' ').trim() : ''; }\n\n  // \"$1,017.99\" -> 1017.99\n  function parsePrice(s) {\n    var m = (s || '').replace(/,/g, '').match(/\\d+(\\.\\d+)?/);\n    return m ? parseFloat(m[0]) : NaN;\n  }\n\n  function money(n) {\n    return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });\n  }\n\n  function slugOf(href) {\n    var parts = (href || '').split('?')[0].split('#')[0].split('/').filter(Boolean);\n    return parts.length ? parts[parts.length - 1] : '';\n  }\n\n  function lookup(ids) {\n    for (var i = 0; i < ids.length; i++) {\n      if (ids[i] && data[ids[i]]) return data[ids[i]];\n    }\n    return null;\n  }\n\n  function cardIds(card) {\n    var ids = [];\n    var img = card.querySelector('img');\n    var m = img && (img.getAttribute('src') || '').match(/\\/products\\/(\\d+)/);\n    if (m) ids.push(m[1]);\n    var a = card.querySelector('a[href]');\n    if (a) ids.push(slugOf(a.getAttribute('href')));\n    return ids;\n  }\n\n  function detailIds() {\n    var ids = [];\n    var dl = window.dataLayer || [];\n    for (var i = dl.length - 1; i >= 0; i--) {\n      var d = dl[i] && dl[i].ecommerce && dl[i].ecommerce.detail;\n      if (d && d.products && d.products[0] && d.products[0].id) { ids.push(String(d.products[0].id)); break; }\n    }\n    var m = text(document.querySelector('.o-productDetails__details, .o-productDetails')).match(/Item:\\s*(\\d+)/);\n    if (m) ids.push(m[1]);\n    ids.push(slugOf(location.pathname));\n    return ids;\n  }\n\n  function row(cls, label, valueNode) {\n    var r = document.createElement('div');\n    r.className = 'rbpd__row ' + cls;\n    var l = document.createElement('span');\n    l.textContent = label;\n    r.appendChild(l);\n    if (valueNode) r.appendChild(valueNode);\n    return r;\n  }\n\n  function build(entry, price) {\n    var base = entry.base;\n    var diff = base - price;\n    var pct = Math.round((diff / base) * 100) + '%';\n    var label = (entry.label || discLabel).replace('{percent}', pct).replace('{amount}', money(diff));\n\n    var box = document.createElement('div');\n    box.className = 'rbpd';\n    box.setAttribute(MARK, '');\n    box.setAttribute(PRICE_ATTR, String(price) + '|' + base);\n\n    var baseVal = document.createElement('s');\n    baseVal.textContent = money(base);\n    box.appendChild(row('rbpd__base', baseLabel, baseVal));\n\n    var discVal = document.createElement('span');\n    discVal.textContent = money(diff);\n    box.appendChild(row('rbpd__discount', label, discVal));\n\n    if (priceLabel) box.appendChild(row('rbpd__price', priceLabel, null));\n    return box;\n  }\n\n  // Insert, refresh, or remove the block in front of one price element\n  function apply(priceBlock, ids, priceText) {\n    if (!priceBlock || !priceBlock.parentNode) return;\n    var existing = priceBlock.previousElementSibling;\n    if (existing && !existing.hasAttribute(MARK)) existing = null;\n\n    var price = parsePrice(priceText);\n    var entry = lookup(ids);\n    var eligible = entry && price > 0 && entry.base > price;\n\n    if (!eligible) {\n      if (existing) existing.parentNode.removeChild(existing);\n      return;\n    }\n    if (existing && existing.getAttribute(PRICE_ATTR) === String(price) + '|' + entry.base) return;\n    if (existing) existing.parentNode.removeChild(existing);\n    priceBlock.parentNode.insertBefore(build(entry, price), priceBlock);\n  }\n\n  function run() {\n    // Category cards\n    var cards = document.querySelectorAll(cardSel);\n    for (var i = 0; i < cards.length; i++) {\n      var block = cards[i].querySelector(cardPriceSel);\n      var priceEl = cards[i].querySelector('.m-rbProdCard__price.-primary') || block;\n      apply(block, cardIds(cards[i]), text(priceEl));\n    }\n    // Detail page\n    var detail = document.querySelector(detailSel);\n    if (detail) {\n      var dPrice = detail.querySelector('.m-productDetailPrice__primaryPrice') || detail;\n      apply(detail, detailIds(), text(dPrice));\n    }\n  }\n\n  function removeAll() {\n    var nodes = document.querySelectorAll('[' + MARK + ']');\n    for (var i = 0; i < nodes.length; i++) nodes[i].parentNode.removeChild(nodes[i]);\n  }\n\n  // ---- go ----------------------------------------------------------------\n  run();\n\n  // Watch the whole document, not #mainContent: Optimizely runs before the page finishes\n  // rendering, and if the app replaces #mainContent the observer would be left watching a\n  // detached node. Debounced so our own insertions settle in one extra no-op pass.\n  store.observer = new MutationObserver(function () {\n    if (store.timer) clearTimeout(store.timer);\n    store.timer = setTimeout(run, 50);\n  });\n  store.observer.observe(document.documentElement, { childList: true, subtree: true });\n\n  // Safety net during initial load: retry every 500ms for up to 20s\n  var tries = 0;\n  store.poll = setInterval(function () {\n    run();\n    if (++tries >= 40) { clearInterval(store.poll); store.poll = null; }\n  }, 500);\n})();\n",
+    "undo_js": "/*\n * Reset behavior:\n * - Stop the MutationObserver and any pending re-apply.\n * - Remove every Base Price / Discount block this template inserted.\n */\n(function () {\n  var key = String(extension.$instance);\n  var store = window.__ovw && window.__ovw[key];\n\n  if (store) {\n    if (store.observer) store.observer.disconnect();\n    if (store.timer) clearTimeout(store.timer);\n    if (store.poll) clearInterval(store.poll);\n  }\n\n  var nodes = document.querySelectorAll('[data-rbpd]');\n  for (var i = 0; i < nodes.length; i++) nodes[i].parentNode.removeChild(nodes[i]);\n\n  if (store) delete window.__ovw[key];\n})();\n"
+  }
+}

@@ -1,0 +1,56 @@
+.rbpd { margin: 0 0 6px; font-size: var(--rbpd-font-size, 14px); line-height: 1.35; }
+.rbpd__row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.rbpd__base { color: var(--rbpd-base-color, #555); }
+.rbpd__base s { text-decoration: line-through; }
+.rbpd--nostrike .rbpd__base s { text-decoration: none; }
+.rbpd__discount { color: var(--rbpd-discount-color, #8b0000); font-weight: 700; }
+.rbpd__price { font-weight: 700; }
+.rbpd__icon { width: 1.1em; height: 1.1em; fill: currentColor; flex: none; align-self: center; }
+
+/* Multi-option cards: tighten the site's 20px gap under "Shop N Options", only when a block follows */
+.m-rbProdCard__shop:has(+ .m-rbProdCard__pricing > .rbpd) { margin-bottom: 6px; }
+
+/* Grid cards: keep "N items" directly under the title. The site spreads the card's header and body
+   apart (space-between), so cards with shorter pricing pushed "N items" down with the prices. Let the
+   body fill the card and put the free space above the prices, which stay aligned across the row.
+   (Site-level layout fix; candidate for the site stylesheet.) */
+article.m-rbProdCard.-grid .m-rbProdCard__row.-content > .m-rbProdCard__body { flex-grow: 1; }
+article.m-rbProdCard.-grid .m-rbProdCard__body > .m-rbProdCard__content.-bottom { margin-top: auto; }
+
+/* Mockup layout: tag line, then struck price with a small trailing label */
+.rbpd--mockup .rbpd__row { display: block; }
+.rbpd--mockup .rbpd__discount .rbpd__icon { display: inline-block; vertical-align: -0.15em; margin-right: 6px; }
+.rbpd--mockup .rbpd__discount .rbpd__val { margin-left: 4px; }
+.rbpd--mockup .rbpd__base s { font-size: 1.6em; font-weight: 700; color: var(--rbpd-base-color, #555); }
+.rbpd--mockup .rbpd__lbl { margin-left: 6px; font-size: 1em; font-weight: 400; color: var(--rbpd-label-color, #666); }
+
+/* Final layout (Figma "Product card base" / "riverbend detail"): label first, amount after, tag icon
+   trailing. With Font Size 16px: Regular Price line 16px (label 500, amount 700, line height 130%);
+   discount line 14px (label 500, amount 800, line height 18px); icon about 14 x 11px. */
+.rbpd--final .rbpd__row { display: block; }
+.rbpd--final .rbpd__base { line-height: 1.3; }
+/* Gap sits after the label, so an amount that wraps to the next line starts flush left */
+.rbpd--final .rbpd__lbl { color: var(--rbpd-label-color, #252525); font-weight: 500; margin-right: 4px; }
+.rbpd--final .rbpd__val { margin-left: 0; }
+/* Amounts (single or range) never split; inline-block lets them move below their label as a unit */
+.rbpd--final .rbpd__base .rbpd__lbl { white-space: nowrap; }
+.rbpd--final .rbpd__base s { color: var(--rbpd-base-color, #252525); font-weight: 700; white-space: nowrap; display: inline-block; }
+.rbpd--final .rbpd__discount { font-weight: 500; font-size: 0.875em; line-height: 1.2857; }
+.rbpd--final .rbpd__discount .rbpd__val { color: var(--rbpd-discount-color, #c00000); font-weight: 800; margin-left: 0; }
+.rbpd--final .rbpd__amt { white-space: nowrap; display: inline-block; }
+.rbpd--final .rbpd__discount .rbpd__icon { display: inline-block; width: 0.98em; height: 0.8em; vertical-align: -0.05em; margin-left: 4px; color: var(--rbpd-icon-color, #E01010); }
+
+/* Add to Cart shelf cards (170px wide, fixed height): one compact line, 12px at Font Size 16px.
+   $258.00 (struck)  Save $30.00 [tag] — "Save" amount stays together if the line has to wrap. */
+.rbpd--shelf { margin: 0 0 2px; font-size: calc(var(--rbpd-font-size, 16px) * 0.75); line-height: 1.3; }
+.rbpd--shelf .rbpd__row { display: block; }
+.rbpd--shelf .rbpd__was { color: var(--rbpd-base-color, #252525); font-weight: 500; text-decoration: line-through; margin-right: 4px; white-space: nowrap; }
+.rbpd--shelf .rbpd__save { color: var(--rbpd-discount-color, #c00000); font-weight: 800; white-space: nowrap; display: inline-block; }
+.rbpd--shelf .rbpd__icon { display: inline-block; width: 0.98em; height: 0.8em; vertical-align: -0.05em; margin-left: 4px; color: var(--rbpd-icon-color, #E01010); }
+
+/* Compact layout: value first, small gray trailing labels, red tag icon */
+.rbpd--compact .rbpd__row { display: block; }
+.rbpd--compact .rbpd__discount { font-weight: 400; }
+.rbpd--compact .rbpd__discount .rbpd__icon { display: inline-block; vertical-align: -0.2em; margin-right: 4px; color: var(--rbpd-icon-color, #c00000); }
+.rbpd--compact .rbpd__base s { font-size: 1em; font-weight: 400; }
+.rbpd--compact .rbpd__lbl { margin-left: 6px; color: var(--rbpd-label-color, #666); }
