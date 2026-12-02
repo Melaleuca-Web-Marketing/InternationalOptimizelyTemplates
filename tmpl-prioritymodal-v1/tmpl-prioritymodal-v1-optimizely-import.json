@@ -1,0 +1,78 @@
+{
+  "plugin_type": "widget",
+  "name": "tmpl-prioritymodal-v1",
+  "edit_page_url": "https://www.melaleuca.com/",
+  "form_schema": [
+    {
+      "field_type": "text",
+      "name": "title",
+      "options": null,
+      "label": "Title — blank = no title",
+      "default_value": ""
+    },
+    {
+      "field_type": "html",
+      "name": "message",
+      "options": null,
+      "label": "Message",
+      "default_value": "We are experiencing a technical issue, please contact Melaleuca Customer Service at <span class=\"font-medium\">208-534-3000</span> to place your order, access your account, or change your password.<br>We apologize for any inconvenience."
+    },
+    {
+      "field_type": "text",
+      "name": "buttonText",
+      "options": null,
+      "label": "Button Text — blank = no button",
+      "default_value": ""
+    },
+    {
+      "field_type": "dropdown",
+      "name": "allowDismiss",
+      "options": {
+        "choices": [
+          {
+            "value": "true",
+            "label": "Yes — X button, Esc key and backdrop click also close"
+          },
+          {
+            "value": "false",
+            "label": "No — only the button closes"
+          }
+        ]
+      },
+      "label": "Allow Extra Ways To Close",
+      "default_value": "true"
+    },
+    {
+      "field_type": "dropdown",
+      "name": "oncePerSession",
+      "options": {
+        "choices": [
+          {
+            "value": "true",
+            "label": "Once per browser session"
+          },
+          {
+            "value": "false",
+            "label": "Every page load"
+          }
+        ]
+      },
+      "label": "Show Frequency",
+      "default_value": "true"
+    },
+    {
+      "field_type": "text",
+      "name": "pathPattern",
+      "options": null,
+      "label": "Only Show When URL Path Matches (regex) — blank = any page",
+      "default_value": "^/(index\\.html?)?/?$"
+    }
+  ],
+  "description": "Priority modal (v1) — styled like the Pending Order / Payment Issue modal; shows on the home page and supersedes (hides) every other modal, dialog and shelf while open",
+  "options": {
+    "html": "<div id=\"optimizely-extension-{{ extension.$instance }}\" class=\"optly-pm\" role=\"alertdialog\" aria-modal=\"true\" aria-labelledby=\"optimizely-extension-{{ extension.$instance }}-title\" aria-describedby=\"optimizely-extension-{{ extension.$instance }}-text\">\n  <div class=\"optly-pm__dialog\">\n    <button type=\"button\" class=\"optly-pm__close\" aria-label=\"Close\"><span aria-hidden=\"true\">&#10005;</span></button>\n    <div class=\"optly-pm__content\">\n      <h2 class=\"optly-pm__title\" id=\"optimizely-extension-{{ extension.$instance }}-title\">{{ extension.title }}</h2>\n      <p class=\"optly-pm__text\" id=\"optimizely-extension-{{ extension.$instance }}-text\">{{{ extension.message }}}</p>\n      <button type=\"button\" class=\"optly-pm__btn\">{{ extension.buttonText }}</button>\n    </div>\n  </div>\n</div>\n",
+    "css": "/* Priority modal v1 — mirrors the site's .o-modal (Pending Order) look. */\n.optly-pm {\n  position: fixed;\n  top: 0;\n  right: 0;\n  bottom: 0;\n  left: 0;\n  z-index: 2147483000;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  padding: 16px;\n  overflow: auto;\n  background: rgba(0, 0, 0, 0.75);\n  font-family: Roboto, \"Helvetica Neue\", Helvetica, Arial, sans-serif;\n  font-size: 16px;\n}\n.optly-pm__dialog {\n  position: relative;\n  width: 100%;\n  max-width: 460px;\n}\n.optly-pm__content {\n  position: relative;\n  box-sizing: border-box;\n  width: 100%;\n  padding: 64px 40px 56px;\n  background: #fff;\n  border-radius: 4px;\n  color: #212121;\n}\n.optly-pm__close {\n  position: absolute;\n  top: 8px;\n  right: 8px;\n  z-index: 2;\n  width: 40px;\n  height: 40px;\n  padding: 0;\n  border: 0;\n  background: transparent;\n  color: #212121;\n  font-size: 28px;\n  line-height: 1;\n  cursor: pointer;\n}\n.optly-pm__close:focus { outline: 1px solid #0a6ed6; }\n.optly-pm--static .optly-pm__close { display: none; }\n.optly-pm__title {\n  margin: 0 0 8px;\n  font-size: 36px;\n  font-weight: 400;\n  line-height: 1.15;\n  color: #212121;\n}\n.optly-pm__title:empty { display: none; }\n.optly-pm__text {\n  margin: 0 0 28px;\n  font-size: 18px;\n  line-height: 32px;\n  color: #212121;\n}\n.optly-pm__text:last-child { margin-bottom: 0; }\n.optly-pm__btn:empty { display: none; }\n.optly-pm__text .font-medium,\n.optly-pm__text strong,\n.optly-pm__text b { font-weight: 500; white-space: nowrap; }\n.optly-pm__btn {\n  display: inline-block;\n  box-sizing: border-box;\n  padding: 14px 24px;\n  border: 0;\n  border-radius: 3px;\n  background: #2e7d32;\n  color: #fff;\n  font: 500 16px/1.2 Roboto, \"Helvetica Neue\", Helvetica, Arial, sans-serif;\n  text-transform: uppercase;\n  cursor: pointer;\n}\n.optly-pm__btn:hover,\n.optly-pm__btn:focus { background: #256628; }\n\n/* While open: lock page scroll and force every other modal out of sight. */\nhtml.optly-pm-open { overflow: hidden !important; }\nhtml.optly-pm-open .o-modal,\nhtml.optly-pm-open .o-shelf,\nhtml.optly-pm-open dialog[open],\nhtml.optly-pm-open [aria-modal=\"true\"]:not(.optly-pm),\nhtml.optly-pm-open [role=\"dialog\"]:not(.optly-pm):not(.optly-pm *) { display: none !important; }\n",
+    "apply_js": "/*\n * Priority Modal v1 — modal that supersedes every other modal on the page.\n *\n * Looks like the Pending Order / Payment Issue modal (.o-modal). To win over\n * the app's own modals it:\n *   - renders at z-index 2147483000 (the app's .o-modal is 9),\n *   - adds html.optly-pm-open, which the CSS part uses to hide .o-modal,\n *     .o-shelf, open <dialog>s and other [role=dialog]/[aria-modal] nodes,\n *   - waits for the Vue app (#vApp) to mount before opening, so the app's\n *     modal can't render on top of it afterwards,\n *   - keeps itself the last child of <body> if anything is appended later.\n *\n * Closing: the button always closes. When \"Allow Extra Ways To Close\" is on,\n * the X, Esc and a backdrop click close it too; when off, the X is hidden.\n *\n * Frequency: once per browser session (sessionStorage) or every page load.\n * Path guard: only opens when location.pathname matches the Path Pattern\n * (default = home page); blank = any page.\n */\n(function () {\n  var utils = window.optimizely && window.optimizely.get('utils');\n  if (!utils) return;\n\n  var key = String(extension.$instance);\n  var id  = 'optimizely-extension-' + key;\n  var SEEN_KEY = 'optly_pm_seen_' + key;\n  var OPEN_CLASS = 'optly-pm-open';\n\n  var allowDismiss = String(extension.allowDismiss) !== 'false';\n  var oncePerSession = String(extension.oncePerSession) !== 'false';\n  var pattern = (extension.pathPattern || '').trim();\n\n  // Per-instance store (shared with reset)\n  window.__ovw = window.__ovw || {};\n  var store = window.__ovw[key] = window.__ovw[key] || {};\n\n  // Path guard\n  if (pattern) {\n    try { if (!new RegExp(pattern, 'i').test(location.pathname)) return; }\n    catch (e) { /* bad regex: ignore the guard rather than never showing */ }\n  }\n\n  // Frequency guard / already dismissed in this page view\n  if (store.dismissed) return;\n  try { if (oncePerSession && sessionStorage.getItem(SEEN_KEY) === '1') return; } catch (e) {}\n\n  // Clean up a previous run of this instance\n  if (store.cleanup) store.cleanup();\n  if (store.timer) clearTimeout(store.timer);\n\n  function open() {\n    var existing = document.getElementById(id);\n    if (existing && existing.parentNode) existing.parentNode.removeChild(existing);\n\n    document.body.insertAdjacentHTML('beforeend', extension.$html);\n    var root = document.getElementById(id);\n    if (!root) return;\n\n    if (!allowDismiss) root.className += ' optly-pm--static';\n    document.documentElement.classList.add(OPEN_CLASS);\n    try { if (oncePerSession) sessionStorage.setItem(SEEN_KEY, '1'); } catch (e) {}\n\n    var previouslyFocused = document.activeElement;\n    // Title and button are hidden by CSS when blank; focus whichever control exists.\n    var btn = root.querySelector('.optly-pm__btn');\n    var xBtn = root.querySelector('.optly-pm__close');\n    var firstFocus = (btn && btn.textContent.trim()) ? btn : (allowDismiss ? xBtn : null);\n    if (firstFocus) firstFocus.focus();\n\n    function onKey(e) {\n      if (e.key === 'Escape' && allowDismiss) { e.stopPropagation(); close(); return; }\n      if (e.key !== 'Tab') return;\n      var f = root.querySelectorAll('button');\n      var visible = [];\n      for (var i = 0; i < f.length; i++) if (f[i].offsetParent !== null) visible.push(f[i]);\n      if (!visible.length) return;\n      var first = visible[0], last = visible[visible.length - 1];\n      if (!root.contains(document.activeElement)) { first.focus(); e.preventDefault(); }\n      else if (e.shiftKey && document.activeElement === first) { last.focus(); e.preventDefault(); }\n      else if (!e.shiftKey && document.activeElement === last) { first.focus(); e.preventDefault(); }\n    }\n    document.addEventListener('keydown', onKey, true);\n\n    // The app appends its own modals late; keep ours last so it stays on top.\n    var observer = new MutationObserver(function () {\n      if (document.body.lastElementChild !== root) document.body.appendChild(root);\n    });\n    observer.observe(document.body, { childList: true });\n\n    function teardown() {\n      document.removeEventListener('keydown', onKey, true);\n      observer.disconnect();\n      if (root.parentNode) root.parentNode.removeChild(root);\n      document.documentElement.classList.remove(OPEN_CLASS);\n    }\n\n    function close() {\n      store.dismissed = true;\n      teardown();\n      if (previouslyFocused && previouslyFocused.focus) previouslyFocused.focus();\n    }\n\n    if (btn) btn.addEventListener('click', close);\n    if (allowDismiss) {\n      xBtn.addEventListener('click', close);\n      root.addEventListener('mousedown', function (e) { if (e.target === root) close(); });\n    }\n\n    store.cleanup = teardown;\n  }\n\n  // Wait for the SPA to mount so the app's own modal can't render over us.\n  var tries = 0;\n  (function wait() {\n    var app = document.getElementById('vApp');\n    if (document.body && app && app.children.length) { store.timer = null; return open(); }\n    if (++tries > 40) { store.timer = null; return open(); } // ~10s fallback\n    store.timer = setTimeout(wait, 250);\n  })();\n})();\n",
+    "undo_js": "/*\n * Reset behavior:\n * - Cancel a pending \"wait for app\" timer.\n * - Remove the modal, its key/mutation listeners and the html.optly-pm-open\n *   class (which un-hides the app's own modals and restores page scroll).\n * - The once-per-session flag in sessionStorage is intentionally left alone.\n */\n(function () {\n  var key = String(extension.$instance);\n  var store = window.__ovw && window.__ovw[key];\n  if (!store) return;\n\n  if (store.timer) clearTimeout(store.timer);\n  if (store.cleanup) store.cleanup();\n\n  var node = document.getElementById('optimizely-extension-' + key);\n  if (node && node.parentNode) node.parentNode.removeChild(node);\n  document.documentElement.classList.remove('optly-pm-open');\n\n  delete window.__ovw[key];\n})();\n"
+  }
+}

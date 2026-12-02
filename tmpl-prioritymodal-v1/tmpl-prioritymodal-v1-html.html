@@ -1,0 +1,10 @@
+<div id="optimizely-extension-{{ extension.$instance }}" class="optly-pm" role="alertdialog" aria-modal="true" aria-labelledby="optimizely-extension-{{ extension.$instance }}-title" aria-describedby="optimizely-extension-{{ extension.$instance }}-text">
+  <div class="optly-pm__dialog">
+    <button type="button" class="optly-pm__close" aria-label="Close"><span aria-hidden="true">&#10005;</span></button>
+    <div class="optly-pm__content">
+      <h2 class="optly-pm__title" id="optimizely-extension-{{ extension.$instance }}-title">{{ extension.title }}</h2>
+      <p class="optly-pm__text" id="optimizely-extension-{{ extension.$instance }}-text">{{{ extension.message }}}</p>
+      <button type="button" class="optly-pm__btn">{{ extension.buttonText }}</button>
+    </div>
+  </div>
+</div>

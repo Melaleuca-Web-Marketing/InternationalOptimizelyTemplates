@@ -1,0 +1,66 @@
+[
+  {
+    "field_type": "text",
+    "name": "title",
+    "options": null,
+    "label": "Title — blank = no title",
+    "default_value": ""
+  },
+  {
+    "field_type": "html",
+    "name": "message",
+    "options": null,
+    "label": "Message",
+    "default_value": "We are experiencing a technical issue, please contact Melaleuca Customer Service at <span class=\"font-medium\">208-534-3000</span> to place your order, access your account, or change your password.<br>We apologize for any inconvenience."
+  },
+  {
+    "field_type": "text",
+    "name": "buttonText",
+    "options": null,
+    "label": "Button Text — blank = no button",
+    "default_value": ""
+  },
+  {
+    "field_type": "dropdown",
+    "name": "allowDismiss",
+    "options": {
+      "choices": [
+        {
+          "value": "true",
+          "label": "Yes — X button, Esc key and backdrop click also close"
+        },
+        {
+          "value": "false",
+          "label": "No — only the button closes"
+        }
+      ]
+    },
+    "label": "Allow Extra Ways To Close",
+    "default_value": "true"
+  },
+  {
+    "field_type": "dropdown",
+    "name": "oncePerSession",
+    "options": {
+      "choices": [
+        {
+          "value": "true",
+          "label": "Once per browser session"
+        },
+        {
+          "value": "false",
+          "label": "Every page load"
+        }
+      ]
+    },
+    "label": "Show Frequency",
+    "default_value": "true"
+  },
+  {
+    "field_type": "text",
+    "name": "pathPattern",
+    "options": null,
+    "label": "Only Show When URL Path Matches (regex) — blank = any page",
+    "default_value": "^/(index\\.html?)?/?$"
+  }
+]

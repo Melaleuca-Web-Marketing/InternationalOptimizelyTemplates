@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "build:recs-v1": "node build.js tmpl-productrecs-v1",
+    "build:recs-v2": "node build.js tmpl-productrecs-v2",
     "build:recs-v3": "node build.js tmpl-productrecs-v3",
     "build:shelf-v3": "node build.js tmpl-productrecs-shelf-v3",
     "build:stripbanner-v1": "node build.js tmpl-stripbanner-v1",
@@ -11,6 +12,7 @@
     "build:herocarousel-v1": "node build.js tmpl-herocarousel-v1",
     "build:herocarousel-v2": "node build.js tmpl-herocarousel-v2",
     "build:catpromo-v1": "node build.js tmpl-catpromo-v1",
+    "build:prioritymodal-v1": "node build.js tmpl-prioritymodal-v1",
     "decompose": "node decompose.js"
   }
 }

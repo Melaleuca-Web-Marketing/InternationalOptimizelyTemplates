@@ -1,0 +1,6 @@
+{
+  "plugin_type": "widget",
+  "name": "tmpl-prioritymodal-v1",
+  "edit_page_url": "https://www.melaleuca.com/",
+  "description": "Priority modal (v1) — styled like the Pending Order / Payment Issue modal; shows on the home page and supersedes (hides) every other modal, dialog and shelf while open"
+}

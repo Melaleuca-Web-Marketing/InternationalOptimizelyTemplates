@@ -46,6 +46,7 @@ InternationalOptimizelyTemplates/
 ├── tmpl-herocarousel-v1/
 ├── tmpl-herocarousel-v2/
 ├── tmpl-catpromo-v1/
+├── tmpl-prioritymodal-v1/
 │
 ├── tmpl-productrecs-v1-initial.json   # early exports kept for reference (not templates)
 └── tmpl-stripbanner-v1-initial.json
@@ -56,6 +57,7 @@ InternationalOptimizelyTemplates/
 | Folder | What it does |
 |--------|--------------|
 | `tmpl-productrecs-v1` | Enhanced product carousel with product recommendations (original) |
+| `tmpl-productrecs-v2` | Product carousel with recommendations, singleton-manager architecture; US/CA/MX culture detection (decomposed from `tmpl-productrecs-v2-initial.json`) |
 | `tmpl-productrecs-v3` | Product carousel with recommendations, singleton-manager architecture |
 | `tmpl-productrecs-shelf-v3` | Shelf version of the v3 carousel; multi-market context detection, localized pricing and aria-labels |
 | `tmpl-stripbanner-v1` | Full-width strip banner (New Welcome Program on the PSLP); anchors to the top-navigation carousel |
@@ -63,6 +65,26 @@ InternationalOptimizelyTemplates/
 | `tmpl-herocarousel-v1` | Replaces all hero-carousel slides from a JSON config (static and video slides) |
 | `tmpl-herocarousel-v2` | v1 plus optional single-slide targeting (Target Slide Index) for concurrent A/B tests |
 | `tmpl-catpromo-v1` | Category page product cards: 2-column waterfall grid at ≤576px, plus `data-cat-promo*` analytics attributes (see below) |
+| `tmpl-prioritymodal-v1` | Home page modal styled like the Payment Issue modal; supersedes every other modal (see below) |
+
+### tmpl-prioritymodal-v1
+
+Modal styled like the Pending Order / Payment Issue modal (`.o-modal`) that
+**supersedes every other modal** on the page.
+
+- Renders at z-index 2147483000 and, while open, adds `html.optly-pm-open`,
+  which hides `.o-modal`, `.o-shelf`, open `<dialog>`s and other
+  `[role=dialog]` / `[aria-modal]` nodes and locks page scroll.
+- Waits for the Vue app (`#vApp`) to mount before opening and keeps itself the
+  last child of `<body>`, so the app's own modals can't render over it.
+- Editor fields: **Title** (default blank = hidden), **Message** (HTML; the
+  phone number is a `font-medium` span), **Button Text** (default blank = hidden;
+  the X in the corner is the way to close),
+  **Allow Extra Ways To Close** (X / Esc / backdrop; default yes),
+  **Show Frequency** (once per session or every page load; default once) and
+  **Only Show When URL Path Matches** (regex; default = home page, blank = any).
+- Reset removes the modal, listeners and the `optly-pm-open` class. It leaves
+  the once-per-session flag in `sessionStorage` alone.
 
 ### tmpl-catpromo-v1
 
@@ -208,6 +230,7 @@ Notes:
 | `npm run build:herocarousel-v1` | `node build.js tmpl-herocarousel-v1` |
 | `npm run build:herocarousel-v2` | `node build.js tmpl-herocarousel-v2` |
 | `npm run build:catpromo-v1` | `node build.js tmpl-catpromo-v1` |
+| `npm run build:prioritymodal-v1` | `node build.js tmpl-prioritymodal-v1` |
 | `npm run decompose` | `node decompose.js` (append the JSON path) |
 
 Add a `build:<template>` line per template as new ones are created.

@@ -1,0 +1,70 @@
+[
+  {
+    "label": "Carousel Selector (REQUIRED - select .o-productCarouselVue)",
+    "default_value": "",
+    "field_type": "selector",
+    "options": null,
+    "name": "carousel_selector"
+  },
+  {
+    "label": "Title Copy",
+    "default_value": "Product Carousel Title",
+    "field_type": "text",
+    "options": null,
+    "name": "titleCopy"
+  },
+  {
+    "label": "Number of Cards to Replace",
+    "default_value": "10",
+    "field_type": "text",
+    "options": null,
+    "name": "replace_count"
+  },
+  {
+    "label": "Product Recs Position Name",
+    "default_value": "homeWidget",
+    "field_type": "text",
+    "options": null,
+    "name": "recs_position_name"
+  },
+  {
+    "label": "Position Target (OPTIONAL - select element to position relative to)",
+    "default_value": "",
+    "field_type": "selector",
+    "options": null,
+    "name": "position_target"
+  },
+  {
+    "label": "Position Type",
+    "default_value": "none",
+    "field_type": "dropdown",
+    "options": {
+      "choices": [
+        {
+          "label": "None (Don't move)",
+          "value": "none"
+        },
+        {
+          "label": "Before target",
+          "value": "before"
+        },
+        {
+          "label": "After target",
+          "value": "after"
+        },
+        {
+          "label": "Replace target",
+          "value": "replace"
+        }
+      ]
+    },
+    "name": "position_type"
+  },
+  {
+    "label": "Target Heading",
+    "default_value": "BEST SELLERS",
+    "field_type": "text",
+    "options": null,
+    "name": "target_heading"
+  }
+]

@@ -1,0 +1,89 @@
+/* Priority modal v1 — mirrors the site's .o-modal (Pending Order) look. */
+.optly-pm {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2147483000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overflow: auto;
+  background: rgba(0, 0, 0, 0.75);
+  font-family: Roboto, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 16px;
+}
+.optly-pm__dialog {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+}
+.optly-pm__content {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 64px 40px 56px;
+  background: #fff;
+  border-radius: 4px;
+  color: #212121;
+}
+.optly-pm__close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #212121;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+}
+.optly-pm__close:focus { outline: 1px solid #0a6ed6; }
+.optly-pm--static .optly-pm__close { display: none; }
+.optly-pm__title {
+  margin: 0 0 8px;
+  font-size: 36px;
+  font-weight: 400;
+  line-height: 1.15;
+  color: #212121;
+}
+.optly-pm__title:empty { display: none; }
+.optly-pm__text {
+  margin: 0 0 28px;
+  font-size: 18px;
+  line-height: 32px;
+  color: #212121;
+}
+.optly-pm__text:last-child { margin-bottom: 0; }
+.optly-pm__btn:empty { display: none; }
+.optly-pm__text .font-medium,
+.optly-pm__text strong,
+.optly-pm__text b { font-weight: 500; white-space: nowrap; }
+.optly-pm__btn {
+  display: inline-block;
+  box-sizing: border-box;
+  padding: 14px 24px;
+  border: 0;
+  border-radius: 3px;
+  background: #2e7d32;
+  color: #fff;
+  font: 500 16px/1.2 Roboto, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.optly-pm__btn:hover,
+.optly-pm__btn:focus { background: #256628; }
+
+/* While open: lock page scroll and force every other modal out of sight. */
+html.optly-pm-open { overflow: hidden !important; }
+html.optly-pm-open .o-modal,
+html.optly-pm-open .o-shelf,
+html.optly-pm-open dialog[open],
+html.optly-pm-open [aria-modal="true"]:not(.optly-pm),
+html.optly-pm-open [role="dialog"]:not(.optly-pm):not(.optly-pm *) { display: none !important; }
