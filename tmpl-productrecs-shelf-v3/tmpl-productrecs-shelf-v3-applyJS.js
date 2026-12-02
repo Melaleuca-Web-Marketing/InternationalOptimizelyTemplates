@@ -751,6 +751,23 @@
       }
     }
 
+    function getRecommendationImageUrl(imageUrl) {
+      var url;
+      try {
+        url = new URL(imageUrl.indexOf("//") === 0 ? "https:" + imageUrl : imageUrl);
+      } catch (e) {
+        return imageUrl;
+      }
+      if ((url.protocol !== "https:" && url.protocol !== "http:") ||
+          url.host !== "cdnsc1.melaleuca.com" || url.username || url.password ||
+          url.pathname.indexOf("/cdn-cgi/") === 0) {
+        return imageUrl;
+      }
+      url.protocol = "https:";
+      url.pathname = "/cdn-cgi/image/width=200,height=200,quality=85" + url.pathname;
+      return url.href;
+    }
+
     function swapVisuals(card, product, instanceId, stampMap) {
       if (!card || !product) return;
       if (card.getAttribute("data-opt-locked") === "true") return;
@@ -799,7 +816,8 @@
       // Image
       var img = card.querySelector("img");
       if (img && product.img) {
-        if (img.src !== product.img) img.src = product.img;
+        var imageUrl = getRecommendationImageUrl(product.img);
+        if (img.src !== imageUrl) img.src = imageUrl;
         img.removeAttribute("srcset");
         if (product.title) img.alt = product.title;
       }
