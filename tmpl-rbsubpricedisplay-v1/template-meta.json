@@ -1,0 +1,6 @@
+{
+  "plugin_type": "widget",
+  "name": "tmpl-rbsubpricedisplay-v1",
+  "edit_page_url": "https://riverbendsteaks2-uatus.melaleuca.com/subscription?step=Choose",
+  "description": "Riverbend subscription price display (v1) — on the subscription page bundle cards, shows Regular Price, the segment Discount and \"Your price:\" for the selected frequency (each frequency is its own SKU; base prices from a JSON keyed by frequency SKU). Same look, segments and es-US support as tmpl-rbpricedisplay."
+}
