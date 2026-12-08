@@ -1,0 +1,14 @@
+{
+  "80066": 215,
+  "80068": 210,
+  "80124": 169,
+  "80160": 258,
+  "80196": 135,
+  "80197": 160,
+  "80226": 268,
+  "80227": 329,
+  "80231": 250,
+  "80242": 167,
+  "80246": 169,
+  "_note": "Red Label base prices from 'RL  BL Holiday Bundle Pricing V4.1.xlsx' (Holiday Bundles sheet, row 8 'RL Non-Subscriber Price'). Keys are item numbers. Value is either a number or { \"base\": number, \"label\": \"optional full discount label\" }. Holiday Add-Ons (80234, 80233, 80236) are on hold until confirmed."
+}

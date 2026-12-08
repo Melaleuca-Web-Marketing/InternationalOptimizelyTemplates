@@ -1,0 +1,6 @@
+{
+  "plugin_type": "widget",
+  "name": "tmpl-rbpricedisplay-v4",
+  "edit_page_url": "https://riverbendsteaks2-uatus.melaleuca.com/productstore/holiday-gifting",
+  "description": "Riverbend price discount display (v4) — everything in v3 (bundle Base Price + segment Discount on cards, detail pages and the Add to Cart shelf; Black Friday add-on display), plus an \"Add-on Style\" setting: Simple shows add-on category cards as NAME / Min. X oz each / site price (from ERP) on Holiday Gifting, with no price data."
+}
