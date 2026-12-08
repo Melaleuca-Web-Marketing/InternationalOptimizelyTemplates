@@ -1,6 +1,8 @@
 # tmpl-rbpricedisplay-v3 — template field values
 
-Paste these into the template fields in Optimizely. Values match the defaults in form-schema.json.
+Paste these campaign values into the template fields in Optimizely after confirming the prices and copy. These are not all schema defaults: `pricingJson` and `addOnJson` both default to `{}` in form-schema.json. The sample files are not loaded automatically.
+
+See the [author and developer guide](README.md) for setup, all fields, calculations, segment behavior, code architecture, troubleshooting, and QA. It also explains differences between historical descriptions here and the current implementation.
 
 ### pricingJson  
 Base Price Data (JSON, keyed by item number) — bundle Red Label base prices (V4.1 sheet row 8, plus 80231 = 250 and 80246 = 169 added later). Bundles only; add-ons go in addOnJson below.
@@ -64,6 +66,8 @@ Segment settings (JSON). Keys: member-sub, member-nonsub, direct-sub, direct-non
 {"member-sub":{"tag":"Melaleuca Subscriber"},"member-nonsub":{"tag":"Member"},"direct-sub":{"tag":"Subscriber"},"direct-nonsub":{"tag":"Subscriber"},"unknown":{},"default":{}}
 ```
 
+Keep `direct-nonsub` tagged `Subscriber` in English. This matches the running configuration; the owner confirmed on 2026-12-03 that “Your Subscriber Discount” should remain for this segment. The tag controls display copy, not subscription eligibility. The current Spanish locale leaves this segment's tag empty and shows `Descuento`.
+
 ### localeJson  
 Locale text (JSON by language code, e.g. es). Overrides the English labels when uiCulture is that language.
 
@@ -87,7 +91,7 @@ Discount Label (tokens: {tag} segment tag, {percent}, {amount}). A per-SKU "labe
 `Your {tag} Discount`
 
 ### discountLabelNoTag  
-Discount Label when there is no segment tag (unknown / neither member nor subscriber)
+Discount Label when there is no segment tag (for example, unknown). English `direct-nonsub` has the `Subscriber` tag in the current configuration, so it uses `discountLabel` instead.
 
 `Discount`
 
@@ -192,6 +196,8 @@ Detail Page Price Block (inserted before this)
 `.m-productDetailPrice`
 
 ## Decisions (as of 2026-10-28)
+
+- **Current English direct-nonsub wording (retained 2026-12-03):** Keep `"direct-nonsub":{"tag":"Subscriber"}` and the resulting “Your Subscriber Discount” label, as confirmed by the owner for the running configuration. This records the current wording decision separately from the historical approvals below. Spanish locale tags remain unchanged.
 
 - **Approved discount labels (2026-10-29):** Member + subscriber → "Your Melaleuca Subscriber Discount"; Member only → "Your Member Discount"; Subscriber only (Riverbend-only) → "Your Subscriber Discount". Neither/unknown ("Discount") was not part of the approval.
 - **Approved es-US discount labels (2026-10-29):** "Su descuento de suscriptor Melaleuca", "Su descuento de socio", "Su descuento de suscriptor". Still placeholder (not yet translated/approved): "Precio regular", "Su precio:", "Descuento".

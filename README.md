@@ -66,6 +66,7 @@ InternationalOptimizelyTemplates/
 | `tmpl-herocarousel-v2` | v1 plus optional single-slide targeting (Target Slide Index) for concurrent A/B tests |
 | `tmpl-catpromo-v1` | Category page product cards: 2-column waterfall grid at ≤576px, plus `data-cat-promo*` analytics attributes (see below) |
 | `tmpl-prioritymodal-v1` | Home page modal styled like the Payment Issue modal; supersedes every other modal (see below) |
+| [`tmpl-rbpricedisplay-v3`](tmpl-rbpricedisplay-v3/README.md) | Riverbend bundle savings and add-on regular/sale pricing on cards, detail pages, and optional Add to Cart shelf; includes author and developer documentation |
 
 ### tmpl-prioritymodal-v1
 
@@ -104,6 +105,17 @@ Injects no markup (its `html` part is intentionally empty). It has two jobs:
     **Only Stamp At Or Below Width (px)** (default `576`; blank = all widths).
     Crossing the breakpoint adds or removes the attributes without a reload.
   - Reset removes the observer and every attribute the template added.
+
+**Known limitation — column-flow order (accepted for now).** The waterfall uses
+CSS `column-count`, which fills the left column top to bottom and then the
+right column. Verified in UAT at 429px wide: on page 1 (40 cards) the left
+column holds cards 1–20 and the right holds 21–40, so the top row shows #1
+beside #21. After **Load More** (80 cards) the columns rebalance (left 1–37,
+right 38–80), so already-visible cards (#21–37) jump from right to left.
+Consequences: ranking does not read across rows, Load More reflows the grid,
+and a card's DOM position (what analytics sees) differs from its visual row.
+If true masonry or row-wise order is needed later, `column-count` cannot do it;
+it would need JS to place cards into columns (odd/even) or a different layout.
 
 ### The seven files a template folder contains
 
