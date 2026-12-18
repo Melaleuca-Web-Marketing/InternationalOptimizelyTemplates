@@ -2,7 +2,7 @@
 
 Subscription page price display (`/subscription?step=Choose`). This is a separate template from `tmpl-rbpricedisplay` (category pages), and both can run on the site at once.
 
-**On each subscription bundle card,** under the weight line, it shows the following for the **selected frequency**:
+**On each subscription bundle card,** right below the Frequency dropdown and above the Select button (moved there in v1.2 after feedback; v1.0–1.1 put it under the weight line), it shows the following for the **selected frequency**:
 
 - Regular Price $125.00
 - Your Melaleuca Subscriber Discount $22.00 [tag]

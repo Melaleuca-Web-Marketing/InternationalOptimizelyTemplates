@@ -12,7 +12,7 @@
  *     Data.Products[].Product.Sku (1 month), .MonthTwoProduct.Sku (2), .MonthThreeProduct.Sku (3)
  *   Option values 1/2/3 select the frequency.
  *
- * DISPLAY (inserted under the weight line, above Details / Frequency), for the selected frequency:
+ * DISPLAY (v1.2: inserted right below the Frequency dropdown, above the Select button), for the selected frequency:
  *     Regular Price $125.00
  *     Your Melaleuca Subscriber Discount $22.00 [tag]
  *     Your price: $103.00            (the template's own element; the dropdown can't be styled)
@@ -62,7 +62,7 @@
     font:     safeCss(extension.fontSize, '16px')
   };
 
-  var VERSION = '1.1.0';
+  var VERSION = '1.2.0';
   var debug   = extension.debug === 'on';
   function log() {
     if (debug && window.console) console.log.apply(console, ['[rbsub]'].concat([].slice.call(arguments)));
@@ -316,11 +316,13 @@
   }
 
   function applyCard(card, map, seg, segSettings, tag, L, lang) {
-    var host = card.querySelector('.m-rbProdCard__content.-bottom') || card.querySelector('.m-rbProdCard__body');
     var existing = card.querySelector('[' + MARK + ']');
     var pid = card.getAttribute('data-productid') || '';
     var select = card.querySelector(selectSel);
-    if (!host || !select) {
+    // v1.2: the block goes right after the Frequency dropdown (inside its group), above the Select button
+    var anchor = select && (select.closest('.m-rbProdCard__selectWrapper') || select);
+    var host = anchor && anchor.parentNode;
+    if (!host) {
       report(pid || '?', 'skipped: card layout not found');
       if (existing) existing.parentNode.removeChild(existing);
       return;
@@ -346,9 +348,9 @@
     var v = sel.v;
     v.sig = [v.base, v.disc, v.price, seg, lang, freq].join('|');
     report(sel.id, 'shown: base ' + v.base + ', price ' + v.price + ', discount ' + v.disc);
-    if (existing && existing.getAttribute(SIG_ATTR) === v.sig && existing.parentNode === host) return;
+    if (existing && existing.getAttribute(SIG_ATTR) === v.sig && existing.previousElementSibling === anchor) return;
     if (existing) existing.parentNode.removeChild(existing);
-    host.appendChild(build(v, tag, L, lang));
+    host.insertBefore(build(v, tag, L, lang), anchor.nextSibling);
   }
 
   function run() {

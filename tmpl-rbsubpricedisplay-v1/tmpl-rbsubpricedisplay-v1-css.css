@@ -1,7 +1,7 @@
 /* Subscription cards: same look as the bundle cards' final layout (tmpl-rbpricedisplay). With Font Size 16px:
    Regular Price line 16px (label 500, amount 700, line height 130%); discount line 14px (label 500, amount 800);
    "Your price:" 20px bold with the price in green (the card's own price is only in the Frequency dropdown). */
-.rbsub { margin: 8px 0 0; font-size: var(--rbsub-font-size, 16px); line-height: 1.3; }
+.rbsub { margin: 12px 0 0; font-size: var(--rbsub-font-size, 16px); line-height: 1.3; }
 .rbsub__row { display: block; }
 .rbsub__lbl { color: var(--rbsub-label-color, #252525); font-weight: 500; margin-right: 4px; }
 /* Amounts never split; inline-block lets them move below their label as a unit on narrow cards */
